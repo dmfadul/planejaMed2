@@ -103,7 +103,11 @@ def translate_to_table(shifts:list) -> dict:
     return output
 
 
-def gen_month_table_printable(center, month, names_only=False, include_crm=False, abbr_names=False):
+def gen_month_table_printable(center, month,
+                              names_only=False,
+                              include_crm=False,
+                              abbr_names=False,
+                              exclude_empty=False):
     """This function generates a printable version of the month table"""
     
     weekdays = [DIAS_SEMANA[day.weekday()][:3] for day in month.days]
@@ -133,6 +137,9 @@ def gen_month_table_printable(center, month, names_only=False, include_crm=False
             shifts = [TS.convert_to_code(shift.start_time, shift.end_time) for shift in shifts]
             shifts = TS.stringfy_codes(shifts)
             row.append(shifts)
+
+        if exclude_empty and not any(row[1:]):
+            continue
         table.append(row)
 
     return table

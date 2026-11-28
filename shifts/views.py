@@ -265,7 +265,10 @@ def print_table(request, center_abbr, month_num, year):
     center = get_object_or_404(Center, abbreviation=center_abbr)
     month_obj = get_object_or_404(Month, number=month_num, year=year)
 
-    data_table = gen_month_table_printable(center, month_obj, include_crm=True)
+    data_table = gen_month_table_printable(center,
+                                           month_obj,
+                                           include_crm=True,
+                                           exclude_empty=center.abbreviation == "ECO")
 
       # Same "compress header day names to first letter" logic
     # In your Flask code you did: data_table[0][i] = data_table[0][i][0]
@@ -275,8 +278,11 @@ def print_table(request, center_abbr, month_num, year):
             data_table[0][i] = cell[0]
 
     first_header = ["HOSPITAL UNIVERSITÁRIO EVANGÉLICO MACKENZIE"] + [""] * (len(data_table[0]) - 1)
+    if center.abbreviation == "ECO":
+        first_header = ["ECO MEDICAL CENTER"] + [""] * (len(data_table[0]) - 1)
 
-    second_header = ["Grupo de Anestesia Mackenzie"] + [""] * (len(data_table[0]) - 1)
+
+    second_header = ["Grupo de Anestesiologia de Curitiba"] + [""] * (len(data_table[0]) - 1)
     second_header[len(data_table[0]) // 3] = f"{center.name} - {center.abbreviation}"
 
     if len(data_table[0]) == 32:
