@@ -278,6 +278,9 @@ def get_row_or_404(grid_key, row_key):
 
 @login_required
 def upload_document_view(request):
+    # first step is to create the respective entries in the database, 
+    # when first uploaded. Get the function from the creation of non editable cells
+    # and use it here to create the initial entries
     if not (request.user.is_superuser or request.user.is_staff):
         messages.error(request, "You do not have permission to upload documents.")
         return redirect("shifts:month_table")

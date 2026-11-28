@@ -8,6 +8,8 @@ from finance.models import (
     HospitalFinancialEntry,
 )
 
+from .huem_financial import build_hospital_financial_map
+
 
 # TODO: add a check for new values in procedure_description
 @transaction.atomic
@@ -45,5 +47,7 @@ def create_original_batch(*, month, document, rows, user):
     ]
 
     HospitalFinancialEntry.objects.bulk_create(entries)
+    huem_financial_map = build_hospital_financial_map(month, HospitalFinancialBatch.BatchType.ORIGINAL)
+    print("hfm", huem_financial_map)
 
     return batch
