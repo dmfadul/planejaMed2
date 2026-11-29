@@ -68,7 +68,7 @@ def get_editable_cell_value(user, column, month, raw_value=0):
         month=month,
         user=user,
         category=category,
-        description=f"{column['subcategory']}_{column['label']}",
+        description=f"{column['key']}",
         entry_type=column["entry_type"],
         source=source,
     ).first()
