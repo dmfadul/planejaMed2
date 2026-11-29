@@ -58,6 +58,9 @@ def process_uploaded_document(document: UploadedDocument) -> None:
 
         doctor_name = " ".join([name.casefold().strip() for name in provider_name.split()])
         doctor = User.objects.filter(search_name=doctor_name).first()
+        if not doctor:
+            print(f"Doctor not found for provider name: {provider_name}")
+            raise ValueError(f"Doctor not found for provider name: {provider_name}")
         
         rows.append({
             "Nome Convênio": health_plan_name or "",

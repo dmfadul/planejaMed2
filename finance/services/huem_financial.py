@@ -1,7 +1,8 @@
 from collections import defaultdict
 from decimal import Decimal
 
-from finance.models import HospitalFinancialEntry
+from finance.models import HospitalFinancialEntry, HospitalFinancialBatch
+from django.db.models import Subquery
 
 TRANSFER_CATEGORIES = {
     "REPASSE PARTICULARES": {
@@ -32,12 +33,16 @@ EXCLUDED_CATEGORIES = {
 
 
 def build_hospital_financial_map(month, batch_type):
+    latest_batch_id = (
+        HospitalFinancialBatch.objects
+        .filter(month=month, batch_type=batch_type)
+        .order_by("-version")
+        .values("pk")[:1]
+    )
+    
     entries = (
         HospitalFinancialEntry.objects
-        .filter(
-            batch__month=month,
-            batch__batch_type=batch_type,
-        )
+        .filter(batch_id=Subquery(latest_batch_id))
         .values(
             "id",
             "doctor_id",
@@ -46,7 +51,6 @@ def build_hospital_financial_map(month, batch_type):
             "amount",
         )
     )
-
     result = defaultdict(lambda: Decimal("0.00"))
 
     for entry in entries:

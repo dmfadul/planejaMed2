@@ -299,7 +299,7 @@ def upload_document_view(request):
             month=document.month,
             document=document,
             rows=rows,
-            user=request.user
+            created_by=request.user
         )
         # except Exception as e:
         #     messages.error(request, "The file could not be processed.")
