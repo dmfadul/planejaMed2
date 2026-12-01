@@ -36,7 +36,7 @@ INPUT_GRID_COLUMNS = [
         "source": "huem",
     },
     {
-        "key": "rp_huem_Ambulatory_proc",
+        "key": "rp_huem_ambulatory_proc",
         "category": "RP. HUEM",
         "subcategory": "Ambulatorial",
         "label": "",

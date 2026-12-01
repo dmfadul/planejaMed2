@@ -74,6 +74,7 @@ def get_editable_cell_value(user, column, month, raw_value=0):
     ).first()
 
     if entry is None:
+        print("key_", column['key'], category, column["entry_type"], source)
         return Decimal("0.00")
     
     return entry.amount

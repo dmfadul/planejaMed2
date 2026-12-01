@@ -14,6 +14,7 @@ from core.models import User
 from finance.models.finance_entry import FinanceCategory
 
 from .huem_financial import build_hospital_financial_map
+from ..grids import INPUT_GRID_COLUMNS
 
 
 # TODO: add a check for new values in procedure_description
@@ -54,15 +55,25 @@ def create_original_batch(*, month, document, rows, created_by):
     HospitalFinancialEntry.objects.bulk_create(entries)
 
     huem_financial_map = build_hospital_financial_map(month, HospitalFinancialBatch.BatchType.ORIGINAL)
-    for key, amount in huem_financial_map.items():
-        user = User.objects.filter(id=key[0]).first()
+    for userID_key, amount in huem_financial_map.items():
+        user = User.objects.filter(id=userID_key[0]).first()
+        key = userID_key[1]
+        input_dict = None
+        for column in INPUT_GRID_COLUMNS:
+            if column["key"] == key:
+                input_dict = column
+                break
+        
+        if input_dict is None:
+            raise ValueError(f"No input column found for key '{key}'.")
+        
         category, _ = FinanceCategory.objects.get_or_create(
-            name="RP. HUEM",
-            code="passedover_by_huem",
+            name=input_dict["category"],
+            code=input_dict["category_code"],
         )
-        description = key[1]
+        description = key
         entry_type = FinanceEntry.EntryType.CREDIT
-        source  = FinanceSource.objects.filter(name="huem").first()
+        source  = FinanceSource.objects.filter(name=input_dict["source"]).first()
 
         FinanceEntry.objects.update_or_create(
             month=month,
