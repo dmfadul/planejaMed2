@@ -138,15 +138,6 @@ def update_cell(request, grid_key, month_id, user_id, column_key):
     except InvalidOperation:
         return HttpResponseBadRequest("Invalid number")
     
-    print("column:", column)
-    # {'key': 'eco_particular_direct',
-    
-    # 'subcategory': 'Particular',
-    # 'label': '',
-    # 'editable': True,
-    # 'entry_type': 'credit',
-    
-    # 'source': 'eco'}
     category, _ = FinanceCategory.objects.get_or_create(
         name=column["category"], # 'category': 'R. ECO',
         code=column["category_code"], # 'category_code': 'realized_in_eco',
@@ -160,7 +151,7 @@ def update_cell(request, grid_key, month_id, user_id, column_key):
         month=month,
         user=user,
         category=category,
-        description=f"{column['subcategory']}_{column['label']}",
+        description=f"{column['key']}",
         entry_type=column["entry_type"],
         source=source,
         defaults={
