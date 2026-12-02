@@ -105,7 +105,7 @@ def edit_cell(request, grid_key, month_id, user_id, column_key):
         month=month,
         user=user,
         category=category,
-        description=f"{column['subcategory']}_{column['label']}",
+        description=f"{column['key']}",
         entry_type=column["entry_type"],
         source=source,
     ).first()
