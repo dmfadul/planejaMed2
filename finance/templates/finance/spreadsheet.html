@@ -41,7 +41,7 @@
 
   </form>
 
-  <div class="finance-sheet-wrapper">
+  <div class="finance-sheet-wrapper" id="finance-sheet-wrapper">
     <table class="table table-sm table-bordered finance-sheet">
       <thead>
         <tr>
@@ -60,6 +60,11 @@
       </thead>
 
       <tbody>
+        <tr class="totals-row">
+          {% for total in grid.totals %}
+            <td class="finance-cell">{{ total }}</td>
+          {% endfor %}
+        </tr>
         {% for row in grid.rows %}
           <tr>
             {% for cell in row.cells %}
@@ -72,4 +77,18 @@
   </div>
 
 </div>
+{% endblock %}
+
+{% block script %}
+<script>
+  // Keep the sticky totals row right below the header, whatever its height.
+  (function () {
+    const wrapper = document.getElementById("finance-sheet-wrapper");
+    const thead = wrapper && wrapper.querySelector("thead");
+    if (!thead) return;
+    const sync = () => wrapper.style.setProperty("--header-h", thead.offsetHeight + "px");
+    new ResizeObserver(sync).observe(thead);
+    sync();
+  })();
+</script>
 {% endblock %}

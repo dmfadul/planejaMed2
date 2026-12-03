@@ -43,7 +43,27 @@ def build_income_grid(month, columns):
     return {
         "columns": columns,
         "rows": rows,
+        "totals": build_totals_row(columns, rows),
     }
+
+
+def build_totals_row(columns, rows):
+    """Sum each numeric column across all rows; identifying columns stay blank."""
+    totals = []
+    for index, column in enumerate(columns):
+        if column.get("kind") == "text" or column["key"] in ("user_name", "crm"):
+            totals.append("Σ TOTAL" if index == 0 else "")
+            continue
+
+        values = [
+            row["cells"][index]["value"]
+            for row in rows
+            if isinstance(row["cells"][index]["value"], (Decimal, int, float))
+            and not isinstance(row["cells"][index]["value"], bool)
+        ]
+        totals.append(sum(values, Decimal("0.00")) if values else "")
+
+    return totals
 
 
 def get_cell_value(user, column, month):

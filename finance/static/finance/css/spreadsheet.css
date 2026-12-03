@@ -1,77 +1,163 @@
+/*
+ * Finance spreadsheet.
+ * Selectors are prefixed with the wrapper so they beat the generic table rules
+ * in static/css/style.css (table-layout: fixed, thead z-index: 10, etc.).
+ */
+
 .finance-sheet-wrapper {
+    --name-col-w: 240px;
+    --crm-col-w: 90px;
+    --header-h: 0px;          /* set by JS from the real header height */
+    --frozen-border: #adb5bd;
+
     overflow: auto;
-    max-height: 80vh;
+    max-height: calc(100vh - 210px);
+    min-height: 300px;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    overscroll-behavior: contain;
 }
 
-.finance-sheet {
-    font-size: 0.8rem;
-    white-space: nowrap;
+.finance-sheet-wrapper .finance-sheet {
+    /* separate borders so sticky cells keep their borders while scrolling */
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: auto;
     width: max-content;
     min-width: 100%;
-    table-layout: auto;
+    margin: 0;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    user-select: text;
 }
 
-.finance-sheet th,
-.finance-sheet td {
+.finance-sheet-wrapper .finance-sheet th,
+.finance-sheet-wrapper .finance-sheet td {
     white-space: nowrap;
     vertical-align: middle;
+    padding: 0.3rem 0.5rem;
+    border-width: 0 1px 1px 0;
+    border-style: solid;
+    border-color: #dee2e6;
+    background-clip: padding-box;
 }
 
-.finance-sheet thead th {
+/* ---------- header ---------- */
+
+.finance-sheet-wrapper .finance-sheet thead th {
     position: sticky;
     top: 0;
     z-index: 4;
     background: #f8f9fa;
     text-align: center;
+    border-bottom: 2px solid var(--frozen-border);
+    line-height: 1.2;
 }
 
-.finance-cell {
-    min-width: 140px;
+.finance-sheet-wrapper .finance-sheet thead th small {
+    color: #6c757d;
+    font-weight: 500;
+}
+
+/* ---------- data cells ---------- */
+
+.finance-sheet-wrapper .finance-cell {
+    min-width: 120px;
     text-align: right;
-    vertical-align: middle;
 }
 
-.finance-sheet th:nth-child(1),
-.finance-sheet td:nth-child(1) {
-    position: sticky;
-    left: 0;
-    z-index: 3;
-    background: white;
-    min-width: 220px;
-    text-align: left;
-}
-
-.finance-sheet th:nth-child(2),
-.finance-sheet td:nth-child(2) {
-    position: sticky;
-    left: 220px;
-    z-index: 3;
-    background: white;
-    min-width: 100px;
-    text-align: left;
-}
-
-.finance-sheet thead th:nth-child(1),
-.finance-sheet thead th:nth-child(2) {
-    z-index: 5;
-    background: #f8f9fa;
-}
-
-.editable-cell {
+.finance-sheet-wrapper .editable-cell {
     background: #fff;
     cursor: pointer;
 }
 
-.editable-cell:hover {
-    background: #eef6ff;
-}
-
-.protected-cell {
+.finance-sheet-wrapper .protected-cell {
     background: #f1f3f5;
-    color: #666;
+    color: #555;
 }
 
-.editing-cell input {
-    min-width: 140px;
+.finance-sheet-wrapper .editing-cell {
+    padding: 0.1rem;
+}
+
+.finance-sheet-wrapper .editing-cell input {
+    min-width: 120px;
     text-align: right;
+}
+
+/* row hover: tint the whole row, including the frozen columns */
+.finance-sheet-wrapper .finance-sheet tbody tr:not(.totals-row):hover > td {
+    background: #eef4ff;
+}
+
+.finance-sheet-wrapper .finance-sheet tbody tr:not(.totals-row) > td.editable-cell:hover {
+    background: #d6e6ff;
+    outline: 1px solid #86b7fe;
+    outline-offset: -1px;
+}
+
+/* ---------- frozen columns (name + CRM) ---------- */
+
+.finance-sheet-wrapper .finance-sheet tr > :nth-child(1),
+.finance-sheet-wrapper .finance-sheet tr > :nth-child(2) {
+    position: sticky;
+    z-index: 2;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.finance-sheet-wrapper .finance-sheet tr > :nth-child(1) {
+    left: 0;
+    width: var(--name-col-w);
+    min-width: var(--name-col-w);
+    max-width: var(--name-col-w);
+}
+
+.finance-sheet-wrapper .finance-sheet tr > :nth-child(2) {
+    left: var(--name-col-w);
+    width: var(--crm-col-w);
+    min-width: var(--crm-col-w);
+    max-width: var(--crm-col-w);
+    /* edge that marks where the frozen area ends */
+    border-right: 2px solid var(--frozen-border);
+    box-shadow: 4px 0 6px -4px rgba(0, 0, 0, 0.25);
+}
+
+.finance-sheet-wrapper .finance-sheet tbody tr > td:nth-child(1),
+.finance-sheet-wrapper .finance-sheet tbody tr > td:nth-child(2) {
+    background: #fff;
+    color: #212529;
+}
+
+/* top-left corner sits above everything */
+.finance-sheet-wrapper .finance-sheet thead th:nth-child(1),
+.finance-sheet-wrapper .finance-sheet thead th:nth-child(2) {
+    z-index: 6;
+    background: #f8f9fa;
+}
+
+/* ---------- totals row (sticky right below the header) ---------- */
+
+.finance-sheet-wrapper .finance-sheet .totals-row td {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 3;
+    font-weight: 600;
+    font-style: italic;
+    color: #664d03;
+    background: #fff3cd;
+    border-bottom: 3px double #997404;
+}
+
+.finance-sheet-wrapper .finance-sheet .totals-row td:nth-child(1),
+.finance-sheet-wrapper .finance-sheet .totals-row td:nth-child(2) {
+    z-index: 5;
+    background: #fff3cd;
+    color: #664d03;
+}
+
+.finance-sheet-wrapper .finance-sheet .totals-row td:nth-child(1) {
+    font-style: normal;
+    letter-spacing: 0.05em;
 }

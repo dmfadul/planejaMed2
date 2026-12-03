@@ -9,7 +9,7 @@
   {{ value }}
 </td>
 {% else %}
-<td class="finance-cell protected-cell">
+<td class="finance-cell protected-cell"{% if column.key == "user_name" %} title="{{ value }}"{% endif %}>
   {{ value }}
 </td>
 {% endif %}
