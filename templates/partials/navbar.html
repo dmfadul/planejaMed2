@@ -67,7 +67,7 @@
               >
                 Horas Mensais
             </a></li>
-            {% if user.is_staff %}
+            {% if user.is_superuser %}
             <li><a class="dropdown-item" href="{% url 'finance:spreadsheet' %}">Dashboard</a></li>
             <li><a class="dropdown-item" href="{% url 'finance:constants' %}">Parâmetros</a></li>
             <li><a class="dropdown-item" href="#">Incluir</a></li>
