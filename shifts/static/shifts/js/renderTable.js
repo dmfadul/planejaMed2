@@ -46,6 +46,26 @@ function renderTable(tableData){
     } else if (tableData.template === "balance") {
         renderBalanceTable(tableData, table);
     }
+
+    syncStickyHeaderOffset(table);
+}
+
+// The second header row sticks right below the first one; its offset must
+// match the first row's real height, which changes with screen size.
+function syncStickyHeaderOffset(table) {
+    const rows = table.tHead ? table.tHead.rows : [];
+    if (rows.length < 2) return;
+
+    const apply = () => {
+        const offset = rows[0].getBoundingClientRect().height;
+        Array.from(rows[1].cells).forEach(th => { th.style.top = `${offset}px`; });
+    };
+
+    apply();
+    if (!table.dataset.stickySync) {
+        table.dataset.stickySync = "1";
+        window.addEventListener('resize', apply);
+    }
 }
 
 function renderBalanceTable(data, table) {
