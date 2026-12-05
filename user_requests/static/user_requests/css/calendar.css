@@ -1,173 +1,625 @@
-.calendar-panel {
+/* ========== CALENDÁRIO + MEUS HORÁRIOS ========== */
+.cal-page {
+    --cal-surface: #24242f;
+    --cal-surface-2: #2d2d3a;
+    --cal-surface-3: #363645;
+    --cal-border: rgba(255, 255, 255, 0.08);
+    --cal-text: #f1f1f5;
+    --cal-muted: #a9a9bb;
+    --cal-accent: #3d8bfd;
+    --cal-mine: #75d6a4;
+    --cal-holiday: #ffb86b;
+    --cal-weekend: rgba(61, 139, 253, 0.07);
 
-    background-color: #f8f9fa43; /* Light gray, Bootstrap-like */
-}
-
-.calendar-container {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    height: 100vh;
-    padding-top: 40px;
-    padding-bottom: 40px;
-}
-
-.calendar-wrapper {
+    max-width: 1040px;
     margin: 0 auto;
-    padding: 0 20px; /* fallback padding for smaller screens */
+    padding: 1.25rem 1rem 3rem;
+    color: var(--cal-text);
 }
 
-/* Calendar block itself */
+.cal-page-narrow {
+    max-width: 620px;
+}
+
+.cal-stats,
+.cal-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.9rem;
+    margin-left: auto;
+}
+
+.cal-stats .tcp-chip strong {
+    color: #fff;
+    font-weight: 700;
+}
+
+.cal-legend {
+    font-size: 0.8rem;
+    color: var(--cal-muted);
+}
+
+.cal-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.cal-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.cal-dot-mine { background-color: var(--cal-mine); }
+.cal-dot-holiday { background-color: var(--cal-holiday); }
+
+/* ---------- Layout: calendar + day list side by side ---------- */
+.cal-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+}
+
+.cal-card,
+.cal-side {
+    background-color: var(--cal-surface);
+    border: 1px solid var(--cal-border);
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.cal-card {
+    min-width: 0;
+    padding: 0.75rem;
+}
+
+.cal-side {
+    padding: 0.9rem;
+}
+
+/* ---------- Calendar grid ---------- */
 .calendar {
     width: 100%;
-    max-width: 420px;
-    background-color: white;
-    color: black;
-    border-collapse: collapse;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    border-radius: 8px;
-    overflow: hidden;
-    font-size: 1rem;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 4px;
+    user-select: none;
 }
 
-/* Calendar Header Styling */
-.calendar-header th {
-    background-color: #f0f0f0;
-    color: #222;
-    font-size: 1.2rem;
-    padding: 15px;
-    border-bottom: 1px solid #ccc;
+.calendar thead th {
+    background: none;
+    color: var(--cal-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     text-align: center;
+    padding: 0.35rem 0 0.5rem;
+    position: static;
 }
 
-/* Days of the week */
-.calendar tr:nth-child(2) td {
-    background-color: #eaeaea;
-    font-weight: bold;
+.calendar thead th.is-weekend {
+    color: #8fb6f5;
 }
 
-/* Calendar cells */
 .calendar td {
-    padding: 15px;
+    position: relative;
+    height: 64px;
+    padding: 0;
+    border-radius: 8px;
     text-align: center;
-    border: 1px solid #ddd;
-    height: 50px;
-    width: 50px;
+    vertical-align: middle;
 }
 
-/* Optional hover effect */
-.calendar td:hover {
-    background-color: #f5f5f5;
+.cal-day {
+    background-color: var(--cal-surface-2);
+    border: 1px solid transparent;
     cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
 
-.day-clicked {
-    box-shadow: 0px 0px 10px #000; /* Example shadow effect */
+.cal-day.is-weekend {
+    background-color: #2d3242;
 }
 
-#dictData {
-    margin-top: 20px;
-    width: 100%;               /* Take full width of .calendar-panel */
-    max-width: 420px;          /* Match calendar max-width */
-    margin-left: auto;
-    margin-right: auto;
-    z-index: 0;          /* Explicit base level */
+.cal-day:hover {
+    background-color: var(--cal-surface-3);
+    border-color: rgba(255, 255, 255, 0.18);
 }
 
-#dictData ul {
-    list-style-type: none;  /* Remove bullet points */
+.cal-day:focus-visible {
+    outline: 2px solid var(--cal-accent);
+    outline-offset: 1px;
+}
+
+.cal-day.is-past .cal-num {
+    opacity: 0.45;
+}
+
+.cal-num {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.cal-month-tag {
+    position: absolute;
+    top: 5px;
+    left: 7px;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--cal-muted);
+}
+
+/* Today: accent ring */
+.cal-day.is-today {
+    border-color: var(--cal-accent);
+}
+
+.cal-day.is-today .cal-num {
+    color: #8fb6f5;
+    opacity: 1;
+}
+
+/* Holiday: orange corner marker */
+.cal-day.is-holiday::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--cal-holiday);
+}
+
+/* Days the user works at this center */
+.cal-day.has-mine::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    width: 18px;
+    height: 3px;
+    margin-left: -9px;
+    border-radius: 3px;
+    background-color: var(--cal-mine);
+}
+
+/* Selected day */
+.cal-day.day-clicked {
+    background-color: var(--cal-accent);
+    border-color: var(--cal-accent);
+    box-shadow: 0 4px 12px rgba(61, 139, 253, 0.4);
+}
+
+.cal-day.day-clicked .cal-num,
+.cal-day.day-clicked .cal-month-tag {
+    color: #fff;
+    opacity: 1;
+}
+
+.cal-day.day-clicked.has-mine::after {
+    background-color: #fff;
+}
+
+/* ---------- Side list ---------- */
+.cal-list {
+    transition: opacity 0.15s ease;
+}
+
+.cal-list.is-loading {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.cal-list ul {
+    list-style: none;
     padding: 0;
     margin: 0;
 }
 
-#dictData li {
+.cal-day-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.cal-day-weekday {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cal-muted);
+}
+
+.cal-day-label {
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.cal-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 220px;
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--cal-muted);
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+}
+
+.cal-empty svg {
+    width: 36px;
+    height: 36px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    opacity: 0.7;
+}
+
+.cal-empty-sm {
+    min-height: 90px;
+}
+
+/* "Inclusão" call to action */
+.cal-include {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
     width: 100%;
-    background-color: #f9f9f9;
-    border: 1px solid #e0e0e0;
-    padding: 10px 15px;
-    margin: 10px 0;
-    border-radius: 5px;
-    box-shadow: 2px 2px 12px rgba(0, 0, 0, 0.1);
-    transition: box-shadow 0.2s; /* Only transition box-shadow */
-    position: relative; /* Ensure stacking context for children */
-    z-index: 1; /* Base z-index */
+    margin-bottom: 0.75rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px dashed rgba(61, 139, 253, 0.55);
+    border-radius: 10px;
+    background-color: rgba(61, 139, 253, 0.08);
+    color: #b9d3ff;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-#dictData li:hover {
-    /* Remove transform */
-    /* transform: translateY(-3px); */
-    box-shadow: 4px 4px 15px rgba(0, 0, 0, 0.15);
-    z-index: 2; /* Keep z-index for layering */
+.cal-include:hover,
+.cal-include:focus-visible {
+    background-color: rgba(61, 139, 253, 0.18);
+    border-color: var(--cal-accent);
+    color: #fff;
 }
 
-#dictData li.active {
-    z-index: 1001; /* Higher than all other cards and kebab-content */
+.cal-include-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: var(--cal-accent);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1;
 }
 
-.card {
+/* ---------- Cards (doctor on a day / my shift) ---------- */
+.cal-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.cal-list .card {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.65rem 2.6rem 0.65rem 0.8rem;
+    background-color: var(--cal-surface-2);
+    color: var(--cal-text);
+    border: 1px solid var(--cal-border);
+    border-radius: 10px;
+    box-shadow: none;
+    cursor: pointer;
     user-select: none;
-    overflow: visible;   /* Allow dropdown to overflow */
-    position: relative; /* Ensure the card creates a stacking context */
-    z-index: 1; /* Base z-index for cards */
+    overflow: visible;
+    z-index: 1;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.cal-list .card:hover {
+    background-color: var(--cal-surface-3);
+    border-color: rgba(255, 255, 255, 0.16);
+    z-index: 2;
+}
+
+.cal-list .card:focus-visible {
+    outline: 2px solid var(--cal-accent);
+    outline-offset: 1px;
+}
+
+.cal-list .card.active {
+    border-color: var(--cal-accent);
+    z-index: 1001;
+}
+
+.kebab-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-top: -14px;
+    border-radius: 6px;
+    color: var(--cal-muted);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.kebab-toggle svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+.card:hover .kebab-toggle,
+.card.active .kebab-toggle {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #fff;
 }
 
 .kebab-menu {
     position: absolute;
-    display: inline-block;
-    top: 10px;  /* Position the kebab menu button */
-    right: 10px;  /* Position the kebab menu button */
-    /* Position the menu to the right side of the list item */
+    top: 100%;
+    right: 0.6rem;
 }
 
 .kebab-content {
     display: none;
     position: absolute;
     right: 0;
-    top: 100%;
-    background-color: #f9f9f9;
-    min-width: 120px;
-    border: 1px solid #e0e0e0;
-    border-radius: 5px;
-    box-shadow: 2px 2px 12px rgba(0, 0, 0, 0.1);
-    z-index: 1000; /* Still high, but below .active li */
+    top: 4px;
+    min-width: 150px;
+    padding: 4px;
+    background-color: #1f1f29;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    z-index: 1000;
 }
 
 .kebab-content a {
-    color: black;
-    padding: 12px 16px;
-    text-decoration: none;
     display: block;
-    border-bottom: 1px solid #e0e0e0;
-}
-
-.kebab-content a:last-child {
-    border-bottom: none;
-    /* Remove border for the last item */
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    color: #e8e8f0;
+    font-size: 0.9rem;
+    text-decoration: none;
 }
 
 .kebab-content a:hover {
-    background-color: #e0e0e0;
-    /* Slightly darker grey on hover */
+    background-color: rgba(61, 139, 253, 0.2);
+    color: #fff;
 }
 
-a.disabled {
-  pointer-events: none;
-  color: #6c757d; /* Bootstrap’s gray */
-  text-decoration: none;
+.kebab-content a.disabled {
+    pointer-events: none;
+    color: #6f6f80;
 }
 
-/* Responsiveness (optional tweak) */
+/* Doctor card (calendar) */
+.doctor-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.doctor-name {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    font-weight: 600;
+}
+
+.doctor-name-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.doctor-you {
+    flex-shrink: 0;
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    background-color: rgba(117, 214, 164, 0.2);
+    color: var(--cal-mine);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.doctor-hours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+}
+
+.hour-chip {
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #d4d4de;
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.doctor-card.is-mine {
+    border-left: 3px solid var(--cal-mine);
+}
+
+/* ---------- Meus Horários ---------- */
+.cal-group + .cal-group {
+    margin-top: 1.25rem;
+}
+
+.cal-group-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.5rem 0.15rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ececf3;
+}
+
+.cal-group-count {
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background-color: rgba(0, 0, 0, 0.2);
+    font-size: 0.72rem;
+    letter-spacing: 0;
+}
+
+.cal-page-narrow .cal-list .card {
+    background-color: var(--cal-surface);
+}
+
+.cal-page-narrow .cal-list .card:hover {
+    background-color: var(--cal-surface-2);
+}
+
+.cal-page-narrow .cal-include {
+    background-color: rgba(36, 36, 47, 0.85);
+}
+
+.shift-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 52px;
+    padding: 0.3rem 0;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.06);
+    line-height: 1.1;
+}
+
+.shift-card.is-weekend .shift-date {
+    background-color: rgba(61, 139, 253, 0.16);
+}
+
+.shift-weekday,
+.shift-month {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cal-muted);
+}
+
+.shift-day {
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.shift-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.shift-hours {
+    font-size: 1.05rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.shift-meta {
+    font-size: 0.8rem;
+    color: var(--cal-muted);
+}
+
+.shift-card.is-past .shift-date,
+.shift-card.is-past .shift-body {
+    opacity: 0.5;
+}
+
+.shift-card.is-today {
+    border-color: var(--cal-accent);
+}
+
+.shift-card.is-today .shift-meta {
+    color: #8fb6f5;
+    font-weight: 600;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+    .cal-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cal-empty {
+        min-height: 120px;
+    }
+}
+
 @media (max-width: 480px) {
+    .cal-page {
+        padding: 0.75rem 0.5rem 2rem;
+    }
+
+    .cal-card {
+        padding: 0.4rem;
+    }
+
     .calendar {
-        width: 95%;
-        font-size: 0.9rem;
+        border-spacing: 3px;
     }
 
     .calendar td {
-        padding: 10px;
+        height: 48px;
     }
 
-    .calendar-header th {
-        font-size: 1rem;
+    .calendar thead th {
+        font-size: 0.65rem;
+        letter-spacing: 0.02em;
+    }
+
+    .cal-num {
+        font-size: 0.95rem;
+    }
+
+    .cal-month-tag {
+        top: 3px;
+        left: 4px;
+        font-size: 0.55rem;
+    }
+
+    .table-control-panel {
+        flex-wrap: wrap;
     }
 }

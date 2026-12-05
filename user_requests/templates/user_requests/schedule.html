@@ -1,36 +1,77 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block title %}Meus Horários{% endblock %}
+
 {% block css %}
     <link rel="stylesheet" href="{% static 'user_requests/css/calendar.css' %}">
 {% endblock %}
 
 {% block content %}
-    <div class="calendar-container" id="scheduleData">
-        <div class="calendar-panel shadow-sm rounded-3 p-4">
-            <div id="dictData">
-                <li id="item-0" class="card">
-                    INCLUSÃO
-                    <div class="kebab-menu">
-                        <div class="kebab-content">
-                            <a href="#" data-action="include">Inclusão</a>
-                        </div>
-                    </div>
-                </li>
-                {% for entry in schedule_data %}
-                    <li class="card" data-shift-id="{{ entry.shift_id }}">
-                      {{ entry.line }}
-                      <div class="kebab-menu">
-                        <div class="kebab-content">
-                          <a href="#" data-action="exclude">Exclusão</a>
-                          <a href="#" data-action="donate">Doação</a>
-                          <a href="#" data-action="openOffer">Oferta</a>
-                          <a href="#" data-action="exchange" class="disabled">Troca</a>
-                        </div>
-                      </div>
-                    </li>
-                {% endfor %}
+    <div class="cal-page cal-page-narrow" id="scheduleData">
+        <div class="table-control-panel">
+            <div class="tcp-heading">
+                <div class="tcp-title">
+                    <span class="tcp-main">Meus Horários</span>
+                    <span class="tcp-chip">{{ month_name }} {{ year }}</span>
+                </div>
             </div>
+            <div class="cal-stats">
+                <span class="tcp-chip"><strong>{{ shift_count }}</strong>&nbsp;{% if shift_count == 1 %}plantão{% else %}plantões{% endif %}</span>
+                <span class="tcp-chip"><strong>{{ total_hours }}</strong>&nbsp;h</span>
+            </div>
+        </div>
+
+        <div id="dictData" class="cal-list">
+            <a href="#" class="cal-include" data-action="include">
+                <span class="cal-include-icon" aria-hidden="true">+</span>
+                <span>Solicitar inclusão de horário</span>
+            </a>
+
+            {% for group in groups %}
+                <section class="cal-group">
+                    <h2 class="cal-group-title">
+                        <span>{{ group.center }}</span>
+                        <span class="cal-group-count">{{ group.entries|length }}</span>
+                    </h2>
+                    <ul class="cal-cards">
+                        {% for entry in group.entries %}
+                            <li class="card shift-card{% if entry.is_past %} is-past{% endif %}{% if entry.is_today %} is-today{% endif %}{% if entry.is_weekend %} is-weekend{% endif %}"
+                                data-shift-id="{{ entry.shift_id }}"
+                                data-center="{{ entry.center }}"
+                                data-day="{{ entry.day }}"
+                                data-start-hour="{{ entry.start_hour }}"
+                                data-end-hour="{{ entry.end_hour }}"
+                                tabindex="0">
+                                <div class="shift-date">
+                                    <span class="shift-weekday">{{ entry.weekday }}</span>
+                                    <span class="shift-day">{{ entry.day }}</span>
+                                    <span class="shift-month">{{ entry.month_short }}</span>
+                                </div>
+                                <div class="shift-body">
+                                    <span class="shift-hours">{{ entry.start }} – {{ entry.end }}</span>
+                                    <span class="shift-meta">{{ entry.hours }} h{% if entry.is_today %} · hoje{% endif %}</span>
+                                </div>
+                                <span class="kebab-toggle" aria-hidden="true">
+                                    <svg viewBox="0 0 16 16"><circle cx="8" cy="3" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="8" cy="13" r="1.4"/></svg>
+                                </span>
+                                <div class="kebab-menu">
+                                    <div class="kebab-content">
+                                        <a href="#" data-action="exclude">Exclusão</a>
+                                        <a href="#" data-action="donate">Doação</a>
+                                        <a href="#" data-action="openOffer">Oferta</a>
+                                        <a href="#" data-action="exchange" class="disabled">Troca</a>
+                                    </div>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% empty %}
+                <div class="cal-empty">
+                    <p class="mb-0">Você não tem plantões em {{ month_name }}.</p>
+                </div>
+            {% endfor %}
         </div>
     </div>
 {% endblock %}

@@ -198,6 +198,7 @@ def day_schedule(request, center_abbr, year, month_number, day):
             "name": user_name,
             "crm": values["user"].crm,
             "cardLine": card_line,
+            "shifts": values["shifts"],
         })
 
     schedule_data = sorted(schedule_data, key=lambda x: x["name"].lower())

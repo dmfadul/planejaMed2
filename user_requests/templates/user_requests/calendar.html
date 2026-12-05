@@ -1,43 +1,79 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block title %}Calendário {{ open_center }}{% endblock %}
+
 {% block css %}
     <link rel="stylesheet" href="{% static 'user_requests/css/calendar.css' %}">
 {% endblock %}
 
 
 {% block content %}
-    <div class="calendar-container"
+    <div class="cal-page"
         id="calendarData"
         data-open-center="{{ open_center }}"
         data-month-number="{{ month_number }}"
         data-year="{{ year }}"
         data-current-user-crm="{{ current_user_crm }}">
-        <div class="calendar-panel shadow-sm rounded-3 p-4">
-            <div class="calendar-wrapper">
+
+        <div class="table-control-panel">
+            <div class="tcp-heading">
+                <div class="tcp-title">
+                    <label class="tcp-picker tcp-picker-main" title="Trocar centro">
+                        <span class="visually-hidden">Centro</span>
+                        <select id="cal-center-picker" class="tcp-select">
+                            {% for c in centers_list %}
+                                <option value="{% url 'requests:calendar' center_abbr=c.abbreviation %}" {% if c.abbreviation == open_center.abbreviation %}selected{% endif %}>{{ c.abbreviation }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <span class="tcp-chip">{{ month_name }} {{ year }}</span>
+                </div>
+            </div>
+            <div class="cal-legend">
+                <span><i class="cal-dot cal-dot-mine"></i>Meus plantões</span>
+                <span><i class="cal-dot cal-dot-holiday"></i>Feriado</span>
+            </div>
+        </div>
+
+        <div class="cal-layout">
+            <div class="cal-card">
                 <table class="calendar">
-                    <tr class="calendar-header">
-                        <th colspan="7">{{ month_name }} {{ year }} {{ open_center }}</th>
-                    </tr>
-                    <tr>
-                        <td>Seg</td>
-                        <td>Ter</td>
-                        <td>Qua</td>
-                        <td>Qui</td>
-                        <td>Sex</td>
-                        <td>Sab</td>
-                        <td>Dom</td>
-                    </tr>
-                    {% for week in table %}
-                    <tr>
-                        {% for day in week %}
-                        <td>{{ day }}</td>
+                    <thead>
+                        <tr>
+                            <th>Seg</th><th>Ter</th><th>Qua</th><th>Qui</th><th>Sex</th>
+                            <th class="is-weekend">Sáb</th><th class="is-weekend">Dom</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for week in weeks %}
+                        <tr>
+                            {% for cell in week %}
+                                {% if cell %}
+                                    <td class="cal-day{% if cell.is_weekend %} is-weekend{% endif %}{% if cell.is_holiday %} is-holiday{% endif %}{% if cell.is_today %} is-today{% endif %}{% if cell.is_past %} is-past{% endif %}{% if cell.has_mine %} has-mine{% endif %}"
+                                        data-day="{{ cell.day }}"
+                                        tabindex="0">
+                                        {% if cell.is_first %}<span class="cal-month-tag">{{ cell.month_short }}</span>{% endif %}
+                                        <span class="cal-num">{{ cell.day }}</span>
+                                    </td>
+                                {% else %}
+                                    <td class="cal-empty-cell"></td>
+                                {% endif %}
+                            {% endfor %}
+                        </tr>
                         {% endfor %}
-                    </tr>
-                    {% endfor %}
+                    </tbody>
                 </table>
             </div>
-            <div id="dictData"></div>
+
+            <div class="cal-side">
+                <div id="dictData" class="cal-list">
+                    <div class="cal-empty">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+                        <p class="mb-0">Selecione um dia para ver a escala.</p>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 {% endblock %}

@@ -36,6 +36,14 @@ STATICFILES_DIRS = [
 
 STATIC_URL = "/static/"
 STATIC_ROOT = env("DJANGO_STATIC_ROOT", default=str(BASE_DIR.parent / "static"))
+
+# collectstatic writes content-hashed copies (renderTable.3f9a1c.js) and
+# {% static %} points at them, so browsers fetch a fresh file after every deploy
+# instead of reusing a cached old one. Hashed names apply only when DEBUG=False.
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "planejaMed2.storage.StaticStorage"},
+}
 MEDIA_URL = "/media/"
 MEDIA_ROOT = env("DJANGO_MEDIA_ROOT", default=str(BASE_DIR.parent / "media"))
 

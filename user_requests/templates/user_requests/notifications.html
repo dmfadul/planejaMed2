@@ -1,17 +1,36 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block title %}Notificações{% endblock %}
+
 {% block css %}
     <link rel="stylesheet" href="{% static 'user_requests/css/notifications.css' %}">
 {% endblock %}
 
 
 {% block content %}
+    <div class="notif-page">
+        <div class="table-control-panel">
+            <div class="tcp-heading">
+                <div class="tcp-title">
+                    <span class="tcp-main">Notificações</span>
+                    <span class="tcp-chip" id="notifCount">—</span>
+                </div>
+            </div>
+            <div class="notif-filters" role="tablist" aria-label="Filtrar notificações">
+                <button type="button" class="notif-filter is-active" data-filter="all" role="tab" aria-selected="true">Todas</button>
+                <button type="button" class="notif-filter" data-filter="pending" role="tab" aria-selected="false">
+                    Pendentes <span class="notif-filter-count" data-count="pending"></span>
+                </button>
+                <button type="button" class="notif-filter" data-filter="info" role="tab" aria-selected="false">Avisos</button>
+            </div>
+        </div>
 
-    <!-- notifications.html -->
-    <div class="container py-4">
-      <h2 class="mb-3">Notificações</h2>
-      <div id="notifList" class="vstack gap-3"></div>
+        <div id="notifList" class="notif-list" aria-live="polite">
+            <div class="notif-skeleton"></div>
+            <div class="notif-skeleton"></div>
+            <div class="notif-skeleton"></div>
+        </div>
     </div>
 {% endblock %}
 

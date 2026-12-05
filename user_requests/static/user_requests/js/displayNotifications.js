@@ -6,80 +6,157 @@
   const csrftoken = (document.cookie.match('(^|;)\\s*csrftoken\\s*=\\s*([^;]+)')||[]).pop()||"";
   const listEl = document.getElementById("notifList");
 
-  function card(n) {
-    const isUnread = !n.is_read;
-    const badge = isUnread ? '<span class="badge bg-primary">New</span>' : '';
+  const countEl = document.getElementById("notifCount");
+  const PENDING_KINDS = ["action", "mass_action", "cancel"];
+  let current = [];
+  let filter = "all";
+  let freshIds = new Set(); // unread when this page opened: keep highlighted
 
-    const actions = (() => {
-      switch (n.kind) {
-        case "action":
-          return `
-            <div class="mt-3 d-flex gap-2">
-              <button class="btn btn-sm btn-success" data-act="accept" data-id="${n.id}">Accept</button>
-              <button class="btn btn-sm btn-outline-danger" data-act="refuse" data-id="${n.id}">Refuse</button>
-            </div>`;
-        case "mass_action":
-          return `
-            <div class="mt-3 d-flex gap-2">
-              <button class="btn btn-sm btn-success" data-act="accept" data-id="${n.id}">Accept</button>
-              <button class="btn btn-sm btn-outline-danger" data-act="refuse" data-id="${n.id}">Refuse</button>
-            </div>`;
-        case "cancel":
-          return `
-            <div class="mt-3 d-flex gap-2">
-              <button class="btn btn-sm btn-warning" data-act="cancel" data-id="${n.id}">Cancel</button>
-            </div>`;
-        case "info":
-        default:
-          return `
-            <div class="mt-3">
-              <button class="btn btn-sm btn-outline-secondary" data-act="delete" data-id="${n.id}">Delete</button>
-            </div>`;
-      }
-    })();
+  const KIND = {
+    action:      { label: "Ação necessária", icon: "M8 3.5v5M8 11.5v.5" },
+    mass_action: { label: "Oferta aberta",   icon: "M3 8h10M8 3v10" },
+    cancel:      { label: "Sua solicitação", icon: "M8 4.5V8l2.5 1.5" },
+    error:       { label: "Erro",            icon: "M5 5l6 6M11 5l-6 6" },
+    info:        { label: "Aviso",           icon: "M8 7.5v4M8 4.5v.5" },
+  };
 
-    const link = n.url ? `<a href="${n.url}" class="stretched-link"></a>` : "";
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
 
-    return `
-      <div class="card ${isUnread ? 'border-primary' : ''} position-relative" data-notif-id="${n.id}">
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-start">
-            <h5 class="card-title mb-1">${n.title} ${badge}</h5>
-            <small class="text-muted" title="${n.created_at}">${new Date(n.created_at).toLocaleString()}</small>
-          </div>
-          <p class="card-text mb-0">${n.body}</p>
-          ${actions}
-          ${link}
-        </div>
-      </div>
-    `;
+  function relTime(date) {
+    const diff = (Date.now() - date.getTime()) / 1000;
+    if (diff < 60) return "agora";
+    if (diff < 3600) return `há ${Math.floor(diff / 60)} min`;
+    if (diff < 86400) return `há ${Math.floor(diff / 3600)} h`;
+    return date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   }
 
-  async function load() {
-    const res = await fetch(LIST, { credentials: "same-origin" });
-    const data = await res.json();
+  function dayLabel(date) {
+    const start = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const days = Math.round((start(new Date()) - start(date)) / 86400000);
+    if (days === 0) return "Hoje";
+    if (days === 1) return "Ontem";
+    return date.toLocaleDateString("pt-BR", {
+      weekday: "long", day: "numeric", month: "long",
+      ...(date.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}),
+    });
+  }
 
-    if (!Array.isArray(data) || data.length === 0) {
-      listEl.innerHTML = `<div class="text-muted">Nenhuma notificação.</div>`;
+  function actionsFor(n) {
+    switch (n.kind) {
+      case "action":
+      case "mass_action":
+        return `
+          <button class="notif-btn notif-btn-accept" data-act="accept" data-id="${n.id}">Aceitar</button>
+          <button class="notif-btn notif-btn-refuse" data-act="refuse" data-id="${n.id}">Recusar</button>`;
+      case "cancel":
+        return `<button class="notif-btn notif-btn-cancel" data-act="cancel" data-id="${n.id}">Cancelar solicitação</button>`;
+      default:
+        return `<button class="notif-btn notif-btn-ghost" data-act="delete" data-id="${n.id}" title="Excluir notificação">Excluir</button>`;
+    }
+  }
+
+  function card(n) {
+    const kind = KIND[n.kind] ? n.kind : "info";
+    const meta = KIND[kind];
+    const date = new Date(n.created_at);
+    const isNew = freshIds.has(n.id);
+    const link = n.url ? `<a href="${esc(n.url)}" class="stretched-link" aria-label="Abrir"></a>` : "";
+
+    return `
+      <article class="notif-card kind-${kind}${isNew ? " is-new" : ""}" data-notif-id="${n.id}">
+        <span class="notif-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16"><path d="${meta.icon}"/></svg>
+        </span>
+        <div class="notif-main">
+          <div class="notif-head">
+            <h3 class="notif-title">${esc(n.title)}</h3>
+            ${isNew ? '<span class="notif-new">Nova</span>' : ""}
+            <time class="notif-time" datetime="${esc(n.created_at)}" title="${esc(date.toLocaleString("pt-BR"))}">${relTime(date)}</time>
+          </div>
+          <span class="notif-kind">${meta.label}</span>
+          <p class="notif-body">${esc(n.body)}</p>
+          <div class="notif-actions">${actionsFor(n)}</div>
+        </div>
+        ${link}
+      </article>`;
+  }
+
+  function emptyState() {
+    const msg = {
+      all: "Nenhuma notificação por aqui.",
+      pending: "Nada pendente. Tudo em dia!",
+      info: "Nenhum aviso.",
+    }[filter];
+    return `
+      <div class="notif-empty">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
+        <p>${msg}</p>
+      </div>`;
+  }
+
+  function render() {
+    const pending = current.filter(n => PENDING_KINDS.includes(n.kind));
+    const total = current.length;
+    countEl.textContent = `${total} ${total === 1 ? "notificação" : "notificações"}`;
+    const pendingCount = document.querySelector('[data-count="pending"]');
+    if (pendingCount) pendingCount.textContent = pending.length || "";
+
+    const items = filter === "all" ? current
+      : filter === "pending" ? pending
+      : current.filter(n => !PENDING_KINDS.includes(n.kind));
+
+    if (!items.length) {
+      listEl.innerHTML = emptyState();
       return;
     }
 
-    // Render first so "seen" means actually visible to the user
-    listEl.innerHTML = data.map(card).join("");
-
-    // Immediately mark unread as read (seen on page)
-    const unreadIds = data.filter(n => !n.is_read).map(n => n.id);
-    if (unreadIds.length) {
-      await markSeen(unreadIds);
-      // Optimistically update UI badges/borders without a full reload:
-      unreadIds.forEach(id => {
-        const el = listEl.querySelector(`[data-notif-id="${CSS.escape(String(id))}"]`);
-        if (!el) return;
-        el.classList.remove('border-primary');
-        const badge = el.querySelector('.badge.bg-primary');
-        if (badge) badge.remove();
-      });
+    let html = "";
+    let lastLabel = null;
+    for (const n of items) {
+      const label = dayLabel(new Date(n.created_at));
+      if (label !== lastLabel) {
+        if (lastLabel !== null) html += "</div></section>";
+        html += `<section class="notif-group"><h2 class="notif-group-title">${esc(label)}</h2><div class="notif-group-items">`;
+        lastLabel = label;
+      }
+      html += card(n);
     }
+    html += "</div></section>";
+    listEl.innerHTML = html;
+  }
+
+  document.querySelectorAll(".notif-filter").forEach(btn => {
+    btn.addEventListener("click", () => {
+      filter = btn.dataset.filter;
+      document.querySelectorAll(".notif-filter").forEach(b => {
+        b.classList.toggle("is-active", b === btn);
+        b.setAttribute("aria-selected", b === btn ? "true" : "false");
+      });
+      render();
+    });
+  });
+
+  async function load() {
+    let data;
+    try {
+      const res = await fetch(LIST, { credentials: "same-origin" });
+      data = await res.json();
+    } catch (err) {
+      listEl.innerHTML = `<div class="notif-empty"><p>Não foi possível carregar as notificações.</p></div>`;
+      return;
+    }
+
+    current = Array.isArray(data) ? data : [];
+    const unreadIds = current.filter(n => !n.is_read).map(n => n.id);
+    unreadIds.forEach(id => freshIds.add(id));
+
+    // Render first so "seen" means actually visible to the user
+    render();
+
+    // Mark unread as read; they stay highlighted until the page is left
+    if (unreadIds.length) await markSeen(unreadIds);
   }
 
   async function post(url, payload = {}) {
@@ -198,6 +275,8 @@ function extractErrorMessage(errorData) {
     if (!btn) return;
     const id = btn.dataset.id;
     const act = btn.dataset.act;
+    btn.closest(".notif-actions")?.querySelectorAll("button").forEach(b => (b.disabled = true));
+    btn.closest(".notif-card")?.classList.add("is-busy");
     try {
       if (act === "accept" || act === "refuse" || act === "cancel") {
         await post(RESPOND(id), { action: act });

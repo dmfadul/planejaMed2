@@ -581,10 +581,4 @@ td.weekend {
     thead th {
         font-size: 0.72rem;
     }
-
-    /* Shorter navbar brand so it does not wrap over two lines */
-    .navbar .navbar-brand {
-        font-size: 1rem;
-        margin-right: 0.4rem;
-    }
 }

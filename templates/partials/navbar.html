@@ -1,17 +1,58 @@
+<nav class="navbar navbar-expand-lg pm-navbar" data-bs-theme="dark">
+  <div class="container-fluid pm-navbar-inner">
 
-<nav class="navbar navbar-expand-lg bg-body-tertiary bg-dark border-bottom border-body" data-bs-theme="dark">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="{% url 'core:profile_update' %}">{{ request.user }}</a>
-    <a class="navbar-brand" href="{% url 'requests:schedule' %}"> | Mês: {{ current_month_name }} |</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
+    {# Current month: the app's reference point, links to "Meus Horários". #}
+    <a class="pm-month" href="{% url 'requests:schedule' %}" title="Mês atual — Meus Horários">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>
+      <span class="pm-month-label">Mês</span>
+      <span class="pm-month-name">{{ current_month_name }}</span>
+    </a>
+
+    {# Always visible, also on phones: notifications + user menu + menu toggle. #}
+    <div class="pm-quick order-lg-last">
+      <div class="dropdown">
+        <a class="pm-icon-btn{% if nav_section == 'notificacoes' %} active{% endif %}" href="#" id="notifMenuLink" role="button"
+           data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notificações" title="Notificações">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 11V7a4 4 0 0 1 8 0v4l1.25 1.5H2.75zM6.5 14a1.6 1.6 0 0 0 3 0"/></svg>
+          <span id="notifDot" class="pm-notif-dot d-none">
+            <span class="visually-hidden">Novas notificações</span>
+          </span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end pm-notif-menu" aria-labelledby="notifMenuLink">
+          <li class="dropdown-header">Notificações</li>
+          <li class="px-3 pb-2 small text-secondary" id="notifSummary">Carregando…</li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="{% url 'requests:notifications' %}">Abrir notificações</a></li>
+        </ul>
+      </div>
+
+      <div class="dropdown">
+        <a class="pm-user{% if nav_section == 'perfil' %} active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="{{ request.user.name }}">
+          <span class="pm-avatar" aria-hidden="true">{{ request.user.name|default:request.user|slice:":1"|upper }}</span>
+          <span class="pm-user-name">{{ request.user }}</span>
+          <svg class="pm-caret" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li class="dropdown-header pm-user-header">
+            <strong>{{ request.user.name|default:request.user }}</strong>
+            {% if request.user.crm %}<span>CRM {{ request.user.crm }}</span>{% endif %}
+          </li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="{% url 'core:profile_update' %}">Meu Perfil</a></li>
+          <li><a class="dropdown-item pm-logout" href="{% url 'core:logout' %}">Sair</a></li>
+        </ul>
+      </div>
+
+      <button class="navbar-toggler pm-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Abrir menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+    </div>
 
     <div class="collapse navbar-collapse" id="navbarNavDropdown">
-      <ul class="navbar-nav">
+      <ul class="navbar-nav pm-nav">
 
         <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <a class="nav-link dropdown-toggle{% if nav_section == 'calendario' %} active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             Calendário
           </a>
           <ul class="dropdown-menu">
@@ -21,6 +62,8 @@
             {% else %}
               <li><a class="dropdown-item" href="{% url 'shifts:shifts_balance' %}">Horas Disponíveis</a></li>
             {% endif %}
+            <li><hr class="dropdown-divider"></li>
+            <li class="dropdown-header">Centros</li>
             {% for center in centers %}
               <li><a class="dropdown-item" href="{% url 'requests:calendar' center_abbr=center %}">{{ center }}</a></li>
             {% endfor %}
@@ -28,7 +71,7 @@
         </li>
 
         <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <a class="nav-link dropdown-toggle{% if nav_section == 'beneficios' %} active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             Benefícios
           </a>
           <ul class="dropdown-menu">
@@ -36,63 +79,51 @@
             <li><a class="dropdown-item" href="{% url 'vacations:vacations_dashboard' %}">Consultar</a></li>
           </ul>
         </li>
-        
+
         {% if user.is_superuser %}
         <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <a class="nav-link dropdown-toggle{% if nav_section == 'meses' %} active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             Meses
           </a>
           <ul class="dropdown-menu">
             <li><a class="dropdown-item open-month-modal" href="#" data-bs-toggle="modal" data-bs-target="#monthsModal" data-mode="monthtable">Por Centro</a></li>
-            <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item open-doctor-shifts-modal" href="#" data-bs-toggle="modal" data-bs-target="#doctorShiftsModal" data-mode="month"> Por Médico</a></li>
+            <li><a class="dropdown-item open-doctor-shifts-modal" href="#" data-bs-toggle="modal" data-bs-target="#doctorShiftsModal" data-mode="month">Por Médico</a></li>
           </ul>
         </li>
         {% else %}
         <li class="nav-item">
-          <a class="nav-link open-month-modal" href="#" data-bs-toggle="modal" data-bs-target="#monthsModal" data-mode="monthtable">Meses</a>
+          <a class="nav-link open-month-modal{% if nav_section == 'meses' %} active{% endif %}" href="#" data-bs-toggle="modal" data-bs-target="#monthsModal" data-mode="monthtable">Meses</a>
         </li>
         {% endif %}
-        
+
         {% if user.is_superuser %}
         <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <a class="nav-link dropdown-toggle{% if nav_section == 'bases' %} active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             Bases
           </a>
           <ul class="dropdown-menu">
+            <li class="dropdown-header">Por Centro</li>
             {% for center in centers %}
             <li><a class="dropdown-item" href="{% url 'shifts:basetable' center_abbr=center %}">{{ center }}</a></li>
             {% endfor %}
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item open-doctor-shifts-modal" href="#" data-bs-toggle="modal" data-bs-target="#doctorShiftsModal" data-mode="base"> Por Médico</a></li>
+            <li><a class="dropdown-item open-doctor-shifts-modal" href="#" data-bs-toggle="modal" data-bs-target="#doctorShiftsModal" data-mode="base">Por Médico</a></li>
           </ul>
         </li>
         {% endif %}
 
         <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <a class="nav-link dropdown-toggle{% if nav_section == 'financeiro' %} active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             Financeiro
           </a>
           <ul class="dropdown-menu">
-            <li><a
-                href="#"
-                class="dropdown-item"
-                id="openFinanceModal"
-                data-finance-url="{% url 'finance:monthly_finance_data' %}"
-              >
-                Horas Mensais
-            </a></li>
+            <li><a href="#" class="dropdown-item" id="openFinanceModal" data-finance-url="{% url 'finance:monthly_finance_data' %}">Horas Mensais</a></li>
             {% if user.is_superuser %}
+            <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" href="{% url 'finance:spreadsheet' %}">Dashboard</a></li>
             <li><a class="dropdown-item" href="{% url 'finance:constants' %}">Parâmetros</a></li>
             <li><a class="dropdown-item" href="#">Incluir</a></li>
-            <li>
-            <a class="dropdown-item" href="#"
-               data-bs-toggle="modal"
-               data-bs-target="#documentUploadModal">
-              Upload
-            </a>
-            </li>
+            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#documentUploadModal">Upload</a></li>
             {% endif %}
           </ul>
         </li>
@@ -103,6 +134,7 @@
             Admin
           </a>
           <ul class="dropdown-menu">
+            <li class="dropdown-header">Mês</li>
             {% if not lck_month_exists %}
             <li>
               <a class="dropdown-item"
@@ -128,7 +160,7 @@
                  data-mode="unlock"
                  data-title="Confirmar destrancamento do mês"
                  data-submit-label="Destrancar Mês"
-                 data-action-url="{% url 'shifts:unlock_month' %}"  
+                 data-action-url="{% url 'shifts:unlock_month' %}"
                  data-impact-url="/api/months/impact"
                  data-year="{{ month.year }}"
                  data-month="{{ month.number }}">
@@ -136,23 +168,22 @@
               </a>
             </li>
             {% endif %}
-            <li><a class="dropdown-item" href="{% url 'shifts:sum_doctors_base' %}">Horas-Médico (Bases)</a></li>
-            <li><a class="dropdown-item open-month-modal" href="#" data-bs-toggle="modal" data-bs-target="#monthsModal" data-mode="sum-doctors" >Horas-Médico (Mês)</a></li>
-            <li>
-              <a class="dropdown-item" href="#" id="benefitsRegistrar" data-benefits-mode="registry">Registrar Benefício</a>
-            </li>
-            <li>
-              <a class="dropdown-item" href="{% url 'vacations:rights_report' %}" id="benefitsRegistrar">Relatório de Direitos</a>
-            </li>
-            <li>
-              <a class="dropdown-item" href="{% url 'shifts:report_base' %}">Relatório Geral - Bases</a>
-            </li>
-            <li>
-              <a class="dropdown-item open-month-modal" href="#" data-bs-toggle="modal" data-bs-target="#monthsModal" data-mode="generalReport">Relatório Geral - Meses</a>
-            </li>
-            <li>
-              <a class="dropdown-item" href="#" id="calculatePay">Calcular Pagamento de Férias</a>
-            </li>
+
+            <li><hr class="dropdown-divider"></li>
+            <li class="dropdown-header">Horas-Médico</li>
+            <li><a class="dropdown-item" href="{% url 'shifts:sum_doctors_base' %}">Bases</a></li>
+            <li><a class="dropdown-item open-month-modal" href="#" data-bs-toggle="modal" data-bs-target="#monthsModal" data-mode="sum-doctors">Mês</a></li>
+
+            <li><hr class="dropdown-divider"></li>
+            <li class="dropdown-header">Relatórios</li>
+            <li><a class="dropdown-item" href="{% url 'shifts:report_base' %}">Geral - Bases</a></li>
+            <li><a class="dropdown-item open-month-modal" href="#" data-bs-toggle="modal" data-bs-target="#monthsModal" data-mode="generalReport">Geral - Meses</a></li>
+            <li><a class="dropdown-item" href="{% url 'vacations:rights_report' %}">Direitos</a></li>
+
+            <li><hr class="dropdown-divider"></li>
+            <li class="dropdown-header">Benefícios</li>
+            <li><a class="dropdown-item" href="#" id="benefitsRegistrar" data-benefits-mode="registry">Registrar Benefício</a></li>
+            <li><a class="dropdown-item" href="#" id="calculatePay">Calcular Pagamento de Férias</a></li>
           </ul>
         </li>
         {% endif %}
@@ -169,26 +200,6 @@
         </li>
         {% endif %}
 
-        <li class="nav-item dropdown">
-          <a class="nav-link position-relative" href="#" id="notifMenuLink" role="button"
-             data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
-            <!-- Bell icon -->
-            Notificações          
-            <!-- Red dot badge (hidden by default) -->
-            <span id="notifDot" class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle d-none">
-              <span class="visually-hidden">Novas notificações</span>
-            </span>
-          </a>
-          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notifMenuLink" style="min-width: 320px;">
-            <li class="px-3 py-2 small text-secondary" id="notifSummary">Loading…</li>
-            <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="{% url 'requests:notifications' %}">Abrir notificações</a></li>
-          </ul>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'core:logout' %}">Logout</a>
-        </li>
-        
       </ul>
     </div>
   </div>

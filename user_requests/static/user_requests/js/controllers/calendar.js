@@ -26,11 +26,22 @@ export function initCalendar({
   state.openCenter  = dataEl.dataset.openCenter;
   state.monthNumber = parseInt(dataEl.dataset.monthNumber, 10);
   state.year        = parseInt(dataEl.dataset.year, 10);
+  state.currentUserCrm = dataEl.dataset.currentUserCrm;
+
+  // Center picker navigates to that center's calendar
+  const picker = document.getElementById('cal-center-picker');
+  picker?.addEventListener('change', () => { window.location.href = picker.value; });
 
   // Calendar day click
   const calendarTable = document.querySelector(calendarSelector);
   if (calendarTable) {
     calendarTable.addEventListener('click', (e) => onCalendarClick(e, dictContainerId));
+    calendarTable.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onCalendarClick(e, dictContainerId);
+      }
+    });
   }
 
   // Action click + kebab toggle (global delegation)
@@ -42,16 +53,15 @@ export function initSchedule({dictContainerId='dictData'} = {}) {
 }
 
 async function onCalendarClick(e, dictContainerId) {
-  const td = e.target.closest('td');
+  const td = e.target.closest('td[data-day]');
   if (!td) return;
-
-  const txt = (td.textContent || '').trim();
-  if (!txt || isNaN(txt)) return; // ignore empty/non-numeric cells
 
   document.querySelectorAll('.calendar td').forEach(el => el.classList.remove('day-clicked'));
   td.classList.add('day-clicked');
 
-  state.day = parseInt(txt, 10);
+  state.day = parseInt(td.dataset.day, 10);
+  const container = document.getElementById(dictContainerId);
+  container?.classList.add('is-loading');
 
   try {
     const data = await fetchDaySchedule({
@@ -66,9 +76,13 @@ async function onCalendarClick(e, dictContainerId) {
       monthNumber: state.monthNumber,
       day: state.day,
       schedule: data.schedule || [],
+      currentUserCrm: state.currentUserCrm,
+      monthShort: td.querySelector('.cal-month-tag')?.textContent || '',
     });
   } catch (err) {
     console.error('Fetch error (day schedule):', err);
+  } finally {
+    container?.classList.remove('is-loading');
   }
 }
 
@@ -87,6 +101,7 @@ function onDocumentClickSchedule(event, dictContainerId) {
 
   const link = event.target.closest('a[data-action]');
   if (!link) return;
+  event.preventDefault();
 
   const action = "SCH" + link.dataset.action;
   let shiftId = null;
@@ -95,19 +110,13 @@ function onDocumentClickSchedule(event, dictContainerId) {
   let str_hour = null;
   let end_hour = null;
   
-  if (action !== "SCHinclude") {
-    const cardInfoRaw = card?.textContent || '';
-    const [centerRaw, dateRaw, hoursRaw] = cardInfoRaw.split('--').map(s => s.trim());
-    const dayRaw = dateRaw ? dateRaw.split('/')[0] : null;
-    const hours = hoursRaw ? hoursRaw.split('\n')[0] : [];
-    const str_hourRaw = hours.split(' - ')[0].split(':')[0];
-    const end_hourRaw = hours.split(' - ')[1].split(':')[0];
-    
-    shiftId = card?.dataset.shiftId || null;
-    center = centerRaw || null;
-    day = dayRaw ? parseInt(dayRaw, 10) : null;
-    str_hour = parseInt(str_hourRaw, 10);
-    end_hour = parseInt(end_hourRaw, 10);
+  if (action !== "SCHinclude" && card) {
+    const d = card.dataset;
+    shiftId = d.shiftId || null;
+    center = d.center || null;
+    day = d.day ? parseInt(d.day, 10) : null;
+    str_hour = parseInt(d.startHour, 10);
+    end_hour = parseInt(d.endHour, 10);
   }
 
   processSchRequest(
@@ -135,6 +144,7 @@ function onDocumentClick(event, dictContainerId) {
 
   const link = event.target.closest('a[data-action]');
   if (!link) return;
+  event.preventDefault();
 
   const action = link.dataset.action;
   const crm    = card?.dataset.crm || null;
