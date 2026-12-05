@@ -45,7 +45,7 @@
           <ul class="dropdown-menu">
             <li><a class="dropdown-item open-month-modal" href="#" data-bs-toggle="modal" data-bs-target="#monthsModal" data-mode="monthtable">Por Centro</a></li>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item open-doctor-shifts-modal" href="#" data-bs-toggle="modal" data-bs-target="#doctorShiftsModal" data-mode="month">Escala por Médico</a></li>
+            <li><a class="dropdown-item open-doctor-shifts-modal" href="#" data-bs-toggle="modal" data-bs-target="#doctorShiftsModal" data-mode="month"> Por Médico</a></li>
           </ul>
         </li>
         {% else %}
@@ -64,7 +64,7 @@
             <li><a class="dropdown-item" href="{% url 'shifts:basetable' center_abbr=center %}">{{ center }}</a></li>
             {% endfor %}
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item open-doctor-shifts-modal" href="#" data-bs-toggle="modal" data-bs-target="#doctorShiftsModal" data-mode="base">Escala por Médico</a></li>
+            <li><a class="dropdown-item open-doctor-shifts-modal" href="#" data-bs-toggle="modal" data-bs-target="#doctorShiftsModal" data-mode="base"> Por Médico</a></li>
           </ul>
         </li>
         {% endif %}
