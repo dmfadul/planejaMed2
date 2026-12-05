@@ -191,7 +191,10 @@ function addTablePickers() {
         const center = centerPicker ? centerPicker.value : tableData.center;
 
         let url = `/shifts/basetable/${center}/`;
-        if (monthPicker) {
+        if (tableData.template === "doctortable_month") {
+            const [month, year] = monthPicker.value.split('/');
+            url = `/shifts/doctortable/${tableData.doctor_crm}/${month}/${year}/`;
+        } else if (monthPicker) {
             const [month, year] = monthPicker.value.split('/');
             url = `/shifts/monthtable/${center}/${month}/${year}/`;
         }

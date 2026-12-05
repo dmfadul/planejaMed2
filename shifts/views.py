@@ -82,6 +82,46 @@ def doctor_basetable(request, center_abbr, crm):
     return render(request, "shifts/table.html", context)
 
 
+def _is_admin(user):
+    return user.is_authenticated and (user.is_superuser or user.is_staff)
+
+
+@user_passes_test(_is_admin)
+def doctortable_base(request, crm):
+    doctor = get_object_or_404(User, crm=crm)
+
+    table_data = build_table_data(
+        table_type="BASE",
+        template="doctortable_base",
+        doctor=doctor,
+    )
+
+    context = {"table_data": table_data}
+    return render(request, "shifts/table.html", context)
+
+
+@user_passes_test(_is_admin)
+def doctortable_month(request, crm, month_num, year):
+    doctor = get_object_or_404(User, crm=crm)
+    month = get_object_or_404(Month, number=month_num, year=year)
+
+    table_data = build_table_data(
+        table_type="MONTH",
+        template="doctortable_month",
+        doctor=doctor,
+        month=month,
+    )
+
+    table_data["status"] = "ORIGINAL" if month.is_locked else "REALIZADO"
+    table_data["holidays"] = [h.day for h in month.holidays.all()]
+
+    context = {
+        "table_data": table_data,
+        "available_months": Month.objects.order_by("-year", "-number"),
+    }
+    return render(request, "shifts/table.html", context)
+
+
 @login_required
 def sum_doctors_base(request):
     table_data = build_table_data(

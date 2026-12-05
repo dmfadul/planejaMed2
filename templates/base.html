@@ -45,6 +45,9 @@
     {% include "partials/modals/vacation_pay_modal.html" %}
     {% include "partials/modals/upload_modal.html" %}
     {% include "partials/modals/monthly_finance_modal.html" %}
+    {% if user.is_superuser %}
+        {% include "partials/modals/doctor_shifts_modal.html" %}
+    {% endif %}
     {% block modal %}{% endblock %}   
 
     <script src="{% static 'js/jquery.min.js' %}"></script>
@@ -55,6 +58,7 @@
     <script src="{% static '/js/notifications.js' %}"></script>
     <script src="{% static '/js/showPageMessage.js' %}"></script>
     <script src="{% static '/js/monthsModal.js' %}"></script>
+    <script src="{% static '/js/doctorShiftsModal.js' %}"></script>
     <script src="{% static 'finance/js/monthly_finance_modal.js' %}"></script>
     <script src="https://unpkg.com/htmx.org@2.0.4"></script>
     {% block script %}{% endblock %}

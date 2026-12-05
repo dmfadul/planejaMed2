@@ -1,0 +1,33 @@
+<div class="modal fade" id="doctorShiftsModal" tabindex="-1" aria-labelledby="doctorShiftsModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content bg-light text-dark">
+      <div class="modal-header">
+        <h5 class="modal-title" id="doctorShiftsModalLabel">Escala por Médico</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <form id="doctorShiftsForm">
+          <div class="mb-3">
+            <label for="doctorShiftsFilter" class="form-label">Médico</label>
+            <input type="search" class="form-control mb-2" id="doctorShiftsFilter" placeholder="Buscar por nome ou CRM" autocomplete="off">
+            <select class="form-select" id="doctorShiftsSelect" name="doctor" size="8"></select>
+          </div>
+          <div class="row" id="doctorShiftsMonthGroup">
+            <div class="col mb-3">
+              <label for="doctorShiftsMonth" class="form-label">Mês</label>
+              <select class="form-select" id="doctorShiftsMonth" name="month"></select>
+            </div>
+            <div class="col mb-3">
+              <label for="doctorShiftsYear" class="form-label">Ano</label>
+              <select class="form-select" id="doctorShiftsYear" name="year"></select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="doctorShiftsSubmit">Confirmar</button>
+      </div>
+    </div>
+  </div>
+</div>

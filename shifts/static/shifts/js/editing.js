@@ -139,6 +139,13 @@ function clickName(name, template) {
     // TODO: Add rules for different templates if needed
     if(template === "basetable") {
         window.location.href = `/shifts/basetable/${tableData.center}/${name.id}/`;
+    } else if (template === "doctortable_base") {
+        // Row ids are center abbreviations: open that center's full table.
+        clearState();
+        window.location.href = `/shifts/basetable/${name.id}/`;
+    } else if (template === "doctortable_month") {
+        clearState();
+        window.location.href = `/shifts/monthtable/${name.id}/${tableData.month_number}/${tableData.year}/`;
     }
 }
 
@@ -237,6 +244,8 @@ function getData() {
     state.month = tableData["month"];
     state.year = tableData["year"];
     state.status = tableData["status"];
+    // Doctor tables (rows = centers): the doctor is fixed, the center comes from each cell.
+    state.doctorCRM = tableData["doctor_crm"] || null;
     
     saveState(); // Save state to localStorage
 }

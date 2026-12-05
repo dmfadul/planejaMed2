@@ -37,9 +37,22 @@
           </ul>
         </li>
         
+        {% if user.is_superuser %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Meses
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item open-month-modal" href="#" data-bs-toggle="modal" data-bs-target="#monthsModal" data-mode="monthtable">Por Centro</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item open-doctor-shifts-modal" href="#" data-bs-toggle="modal" data-bs-target="#doctorShiftsModal" data-mode="month">Escala por Médico</a></li>
+          </ul>
+        </li>
+        {% else %}
         <li class="nav-item">
           <a class="nav-link open-month-modal" href="#" data-bs-toggle="modal" data-bs-target="#monthsModal" data-mode="monthtable">Meses</a>
         </li>
+        {% endif %}
         
         {% if user.is_superuser %}
         <li class="nav-item dropdown">
@@ -50,6 +63,8 @@
             {% for center in centers %}
             <li><a class="dropdown-item" href="{% url 'shifts:basetable' center_abbr=center %}">{{ center }}</a></li>
             {% endfor %}
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item open-doctor-shifts-modal" href="#" data-bs-toggle="modal" data-bs-target="#doctorShiftsModal" data-mode="base">Escala por Médico</a></li>
           </ul>
         </li>
         {% endif %}

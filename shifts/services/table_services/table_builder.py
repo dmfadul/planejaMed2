@@ -46,6 +46,17 @@ def build_table_data(table_type, template, center=None, doctor=None, month=None,
         table_data["show_back_button"] = 1
         return build_doctor_table(doctor, center, table_data)
     
+    if template in ("doctortable_base", "doctortable_month"):
+        if month:
+            table_data["header1"], table_data["header2"] = gen_headers("month_table", month)
+            table_data["month"] = month.name.upper()
+            table_data["month_number"] = month.number
+            table_data["year"] = month.year
+        else:
+            table_data["header1"], table_data["header2"] = gen_headers("basetable")
+        table_data["center"] = ""
+        return build_doctor_centers_table(doctor, table_data, month=month)
+
     if template == "sum_days_base":
         table_data["header1"], table_data["header2"] = gen_headers(template)
         table_data["show_back_button"] = 1
@@ -323,5 +334,36 @@ def build_doctor_table(doctor, center, table_data):
         "crm":doctor.crm,
         "shifts": shifts,
     }
+
+    return table_data
+
+def build_doctor_centers_table(doctor, table_data, month=None):
+    """One doctor's shifts across all active centers: one row per center.
+
+    Rows reuse the "doctors" shape so the normal renderer can draw them; the
+    row id slot ("crm") holds the center abbreviation, so cell ids look like
+    cell-<CENTER>-<weekday>-<index> (base) or cell-<CENTER>-wday-<day> (month).
+    """
+    table_data["doctor_crm"] = doctor.crm
+    table_data["doctor_name"] = doctor.name
+    table_data["doctors"] = []
+
+    for center in Center.objects.filter(is_active=True).order_by("id"):
+        if month:
+            all_shifts = Shift.objects.filter(user=doctor, month=month, center=center)
+        else:
+            all_shifts = TS.objects.filter(user=doctor, center=center)
+
+        doctor_prefix = f"cell-{doctor.crm}-"
+        center_prefix = f"cell-{center.abbreviation}-"
+        shifts = {
+            center_prefix + key[len(doctor_prefix):]: value
+            for key, value in translate_to_table(list(all_shifts)).items()
+        }
+
+        table_data["doctors"].append({"name": center.name,
+                                      "abbr_name": center.abbreviation,
+                                      "crm": center.abbreviation,
+                                      "shifts": shifts,})
 
     return table_data

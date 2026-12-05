@@ -32,6 +32,21 @@
                 {% else %}
                     <span class="tcp-chip">{{ table_data.table_type }}</span>
                 {% endif %}
+            {% elif table_data.template == "doctortable_base" or table_data.template == "doctortable_month" %}
+                <span class="tcp-main" title="CRM {{ table_data.doctor_crm }}">{{ table_data.doctor_name }}</span>
+                {% if table_data.template == "doctortable_month" %}
+                    <label class="tcp-picker" title="Trocar mês">
+                        <span class="visually-hidden">Mês</span>
+                        <select id="month-picker" class="tcp-select">
+                            {% for m in available_months %}
+                                <option value="{{ m.number }}/{{ m.year }}" {% if m.number == table_data.month_number and m.year == table_data.year %}selected{% endif %}>{{ m.name }} {{ m.year }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <span class="tcp-chip tcp-status tcp-status-{{ table_data.status|lower }}">{{ table_data.status }}</span>
+                {% else %}
+                    <span class="tcp-chip">{{ table_data.table_type }}</span>
+                {% endif %}
             {% else %}
                 <span class="tcp-main">{{ table_data.center }}</span>
                 {% if table_data.template == "month_table" %}
@@ -50,7 +65,7 @@
     {% if table_data.show_edit_button == 1 %}
         <div class="tcp-actions">
             <div class="tcp-group" id="default-buttons">
-                {% if request.user.is_superuser %}
+                {% if request.user.is_superuser and table_data.template == "basetable" or request.user.is_superuser and table_data.template == "month_table" %}
                     <button id="sum-hours-button" type="button" class="tcp-btn">
                         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12 3H4l4.5 5L4 13h8"/></svg>
                         <span>Somar</span>

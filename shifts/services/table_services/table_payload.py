@@ -13,24 +13,58 @@ def process_table_payload(request):
     state = json.loads(request.body)
     action = state.get("action")   
     table_type = state.get("tableType")
-    center = get_object_or_404(Center, abbreviation=state.get("center"))
+    resolve_cell = make_cell_resolver(state)
     
     if action == "add":
-        updates = add_shift(state, table_type, center)
+        updates = add_shift(state, table_type, resolve_cell)
     elif action == "remove":
-        updates = remove_shift(state, table_type, center)
+        updates = remove_shift(state, table_type, resolve_cell)
     else:
         raise ValueError("Improper action or table type.")
 
     return updates
 
 
-def remove_shift(state, table_type, center):
+def make_cell_resolver(state):
+    """Return a function mapping a cell id to (doctor, center, col_a, col_b).
+
+    Center tables (one center, one row per doctor) use cell-<crm>-<a>-<b>.
+    Doctor tables (one doctor, one row per center; state has "doctorCRM")
+    use cell-<CENTER>-<a>-<b>.
+    """
+    doctor_crm = state.get("doctorCRM")
+
+    if doctor_crm:
+        doctor = get_object_or_404(User, crm=int(doctor_crm))
+        centers = {}
+
+        def resolve(cell_id):
+            _, center_abbr, col_a, col_b = cell_id.split("-")
+            if center_abbr not in centers:
+                centers[center_abbr] = get_object_or_404(Center, abbreviation=center_abbr)
+            return doctor, centers[center_abbr], col_a, col_b
+    else:
+        center = get_object_or_404(Center, abbreviation=state.get("center"))
+
+        def resolve(cell_id):
+            _, crm, col_a, col_b = cell_id.split("-")
+            return User.objects.get(crm=int(crm)), center, col_a, col_b
+
+    return resolve
+
+
+def to_table_cell_id(cell_id, doctor, center, state):
+    """translate_to_table keys by doctor crm; map back to the caller's cell id scheme."""
+    if not state.get("doctorCRM"):
+        return cell_id
+    return cell_id.replace(f"cell-{center.abbreviation}-", f"cell-{doctor.crm}-", 1)
+
+
+def remove_shift(state, table_type, resolve_cell):
     updates = []
     for cell in state.get("selectedCells"):
         cell_id = cell.get("cellID")
-        _, crm, weekday, week_index = cell_id.split("-")
-        doctor = User.objects.get(crm=int(crm))
+        doctor, center, weekday, week_index = resolve_cell(cell_id)
 
         if table_type == "BASE":
             shifts = TS.objects.filter(
@@ -69,13 +103,12 @@ def remove_shift(state, table_type, center):
     return updates
 
 
-def add_shift(state, table_type, center):
+def add_shift(state, table_type, resolve_cell):
     new_values = state.get("newValues")
 
     updates = []
     for cell_id, value in new_values.items():      
-        _, crm, weekday, idx = cell_id.split("-")
-        doctor = User.objects.get(crm=int(crm)) 
+        doctor, center, weekday, idx = resolve_cell(cell_id)
         
         shift_code = value.get("shiftCode")
         if shift_code == "-":
@@ -128,7 +161,7 @@ def add_shift(state, table_type, center):
         
         updates.append({
             "cellID": cell_id,
-            "newValue": new_shifts.get(cell_id),
+            "newValue": new_shifts.get(to_table_cell_id(cell_id, doctor, center, state)),
         })
 
     return updates
