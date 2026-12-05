@@ -63,7 +63,7 @@ function restoreUI() {
 
     if (editButton && defaultButtons && editButtons) {
         if (state.editing) {
-            editButton.textContent = "Editar";
+            editButton.textContent = "Fechar";
             editButton.classList.add("editing-active");
             defaultButtons.style.display = "none";
             editButtons.style.display = "flex";

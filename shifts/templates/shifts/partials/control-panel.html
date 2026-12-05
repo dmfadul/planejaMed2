@@ -1,53 +1,88 @@
-<div class="mb-3 px-3 py-2 bg-dark text-white rounded shadow-sm text-center sticky-div-1 table-control-panel d-flex justify-content-between align-items-center">
-    <div class="ms-3">
+<div class="table-control-panel sticky-div-1">
+    <div class="tcp-heading">
         {% if table_data.show_back_button == 1 %}
-        <button id="back-button" type="button" class="btn btn-outline-light btn-sm">Voltar</button>
-        {% endif %}
-    </div>
-
-    <div class="flex-grow-1 text-center control-title">
-        {% if table_data.template == "balance" %}
-            &nbsp; <strong>{{ table_data.month }} - {{ table_data.year }} &nbsp;</strong> |
-        {% else %}
-            <strong>{{ table_data.center }}</strong> &nbsp; |
+            <button id="back-button" type="button" class="tcp-btn tcp-btn-icon" title="Voltar" aria-label="Voltar">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
+            </button>
         {% endif %}
 
-        {% if table_data.template == "month_table" %}
-            &nbsp; <strong>{{ table_data.month }} - {{ table_data.year }} &nbsp; | &nbsp; {{ table_data.status }}</strong>
-        {% else %}
-            &nbsp; <strong>{{ table_data.table_type }}</strong>
-        {% endif %}
-
-        {% if table_data.template == "doctor_basetable" %}
-            &nbsp; | &nbsp; <strong>{{ table_data.doctor.name|upper }}</strong>
-        {% endif %}
+        <div class="tcp-title">
+            {% if table_data.template == "balance" %}
+                <span class="tcp-main">{{ table_data.month }} {{ table_data.year }}</span>
+                <span class="tcp-chip">{{ table_data.table_type }}</span>
+            {% elif table_data.template == "month_table" or table_data.template == "basetable" %}
+                <label class="tcp-picker tcp-picker-main" title="Trocar centro">
+                    <span class="visually-hidden">Centro</span>
+                    <select id="center-picker" class="tcp-select">
+                        {% for center in centers %}
+                            <option value="{{ center.abbreviation }}" {% if center.abbreviation == table_data.center %}selected{% endif %}>{{ center.abbreviation }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                {% if table_data.template == "month_table" %}
+                    <label class="tcp-picker" title="Trocar mês">
+                        <span class="visually-hidden">Mês</span>
+                        <select id="month-picker" class="tcp-select">
+                            {% for m in available_months %}
+                                <option value="{{ m.number }}/{{ m.year }}" {% if m.number == table_data.month_number and m.year == table_data.year %}selected{% endif %}>{{ m.name }} {{ m.year }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <span class="tcp-chip tcp-status tcp-status-{{ table_data.status|lower }}">{{ table_data.status }}</span>
+                {% else %}
+                    <span class="tcp-chip">{{ table_data.table_type }}</span>
+                {% endif %}
+            {% else %}
+                <span class="tcp-main">{{ table_data.center }}</span>
+                {% if table_data.template == "month_table" %}
+                    <span class="tcp-chip">{{ table_data.month }} {{ table_data.year }}</span>
+                    <span class="tcp-chip tcp-status tcp-status-{{ table_data.status|lower }}">{{ table_data.status }}</span>
+                {% else %}
+                    <span class="tcp-chip">{{ table_data.table_type }}</span>
+                {% endif %}
+                {% if table_data.template == "doctor_basetable" %}
+                    <span class="tcp-chip tcp-doctor">{{ table_data.doctor.name }}</span>
+                {% endif %}
+            {% endif %}
+        </div>
     </div>
 
     {% if table_data.show_edit_button == 1 %}
-        <div class="ms-3" id="default-buttons">
+        <div class="tcp-actions">
+            <div class="tcp-group" id="default-buttons">
+                {% if request.user.is_superuser %}
+                    <button id="sum-hours-button" type="button" class="tcp-btn">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12 3H4l4.5 5L4 13h8"/></svg>
+                        <span>Somar</span>
+                    </button>
+                {% endif %}
+                {% if table_data.template == "basetable" or table_data.template == "month_table" %}
+                    <button id="report-button" type="button" class="tcp-btn">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12 4v10.5H4zM6 8h4M6 10.5h4M6 5.5h2"/></svg>
+                        <span>Relatório</span>
+                    </button>
+                {% endif %}
+                {% if table_data.template == "month_table" %}
+                    <button id="print-button" type="button" class="tcp-btn">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6V1.5h7V6M4.5 12H2.5V6h11v6h-2M4.5 9.5h7v5h-7z"/></svg>
+                        <span>Imprimir</span>
+                    </button>
+                {% endif %}
+            </div>
+
+            <div class="tcp-group" id="edit-buttons" style="display: none;">
+                <button type="button" id="edit-add-button" class="tcp-btn tcp-btn-add">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+                    <span>Incluir</span>
+                </button>
+                <button type="button" id="edit-rem-button" class="tcp-btn tcp-btn-remove">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg>
+                    <span>Remover</span>
+                </button>
+            </div>
+
             {% if request.user.is_superuser %}
-                <button id="sum-hours-button" type="button" class="btn btn-outline-light btn-sm me-2">Somar</button>
-            {% endif %}
-            {% if table_data.template == "basetable" or table_data.template == "month_table" %}
-                <button id="report-button" type="button" class="btn btn-outline-light btn-sm me-2">Relatório</button>
-            {% endif %}
-            {% if table_data.template == "month_table" %}
-                <button id="print-button" type="button" class="btn btn-outline-light btn-sm me-2">Imprimir</button>
-            {% endif %}
-        </div>
-    
-        <div class="ms-3" id="edit-buttons" style="display: none;">
-            <button type="button" id="edit-add-button" class="btn btn-outline-light btn-sm me-2 editing-active">Incluir</button>
-            <button type="button" id="edit-rem-button" class="btn btn-outline-light btn-sm editing-active">Remover</button>
-        </div>
-    
-        <div class="ms-3">
-            {% if request.user.is_superuser %}
-            <button type="button" id="edit-button" class="btn btn-outline-light btn-sm me-2"
-                    style="width: 100px; text-align: center;"        
-                    onclick="toggleEditing()">
-                Editar
-            </button>
+                <button type="button" id="edit-button" class="tcp-btn tcp-btn-primary" onclick="toggleEditing()">Editar</button>
             {% endif %}
         </div>
     {% endif %}

@@ -79,6 +79,8 @@ function addListeners() {
 
     console.log("✅ addListeners running after table render.");
 
+    addTablePickers();
+
     if (reportButton) {
         console.log("✅ Report button found, adding click listener.");
         reportButton.addEventListener("click", function() {
@@ -175,4 +177,42 @@ function addListeners() {
             }
         })
     }
+}
+
+
+// Center / month pickers in the control panel: jump straight to another table.
+function addTablePickers() {
+    const centerPicker = document.getElementById('center-picker');
+    const monthPicker = document.getElementById('month-picker');
+
+    if (!centerPicker && !monthPicker) return;
+
+    const goToSelectedTable = () => {
+        const center = centerPicker ? centerPicker.value : tableData.center;
+
+        let url = `/shifts/basetable/${center}/`;
+        if (monthPicker) {
+            const [month, year] = monthPicker.value.split('/');
+            url = `/shifts/monthtable/${center}/${month}/${year}/`;
+        }
+
+        // Selections from this table make no sense on another one: leave edit mode.
+        if (typeof clearState === 'function') clearState();
+
+        document.querySelector('.table-control-panel')?.classList.add('tcp-loading');
+        window.location.href = url;
+    };
+
+    [centerPicker, monthPicker].forEach(picker => {
+        if (picker) picker.addEventListener('change', goToSelectedTable);
+    });
+
+    // Browsers restore the last chosen option on "back"; resync with this page.
+    window.addEventListener('pageshow', () => {
+        if (centerPicker) centerPicker.value = tableData.center;
+        if (monthPicker && tableData.month_number) {
+            monthPicker.value = `${tableData.month_number}/${tableData.year}`;
+        }
+        document.querySelector('.table-control-panel')?.classList.remove('tcp-loading');
+    });
 }
