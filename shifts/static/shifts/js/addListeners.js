@@ -180,20 +180,24 @@ function addListeners() {
 }
 
 
-// Center / month pickers in the control panel: jump straight to another table.
+// Center / doctor / month pickers in the control panel: jump straight to another table.
 function addTablePickers() {
     const centerPicker = document.getElementById('center-picker');
+    const doctorPicker = document.getElementById('doctor-picker');
     const monthPicker = document.getElementById('month-picker');
 
-    if (!centerPicker && !monthPicker) return;
+    if (!centerPicker && !doctorPicker && !monthPicker) return;
 
     const goToSelectedTable = () => {
         const center = centerPicker ? centerPicker.value : tableData.center;
+        const crm = encodeURIComponent(doctorPicker ? doctorPicker.value : tableData.doctor_crm);
 
         let url = `/shifts/basetable/${center}/`;
-        if (tableData.template === "doctortable_month") {
+        if (tableData.template === "doctortable_base") {
+            url = `/shifts/doctortable/${crm}/`;
+        } else if (tableData.template === "doctortable_month") {
             const [month, year] = monthPicker.value.split('/');
-            url = `/shifts/doctortable/${tableData.doctor_crm}/${month}/${year}/`;
+            url = `/shifts/doctortable/${crm}/${month}/${year}/`;
         } else if (monthPicker) {
             const [month, year] = monthPicker.value.split('/');
             url = `/shifts/monthtable/${center}/${month}/${year}/`;
@@ -206,13 +210,14 @@ function addTablePickers() {
         window.location.href = url;
     };
 
-    [centerPicker, monthPicker].forEach(picker => {
+    [centerPicker, doctorPicker, monthPicker].forEach(picker => {
         if (picker) picker.addEventListener('change', goToSelectedTable);
     });
 
     // Browsers restore the last chosen option on "back"; resync with this page.
     window.addEventListener('pageshow', () => {
         if (centerPicker) centerPicker.value = tableData.center;
+        if (doctorPicker) doctorPicker.value = tableData.doctor_crm;
         if (monthPicker && tableData.month_number) {
             monthPicker.value = `${tableData.month_number}/${tableData.year}`;
         }

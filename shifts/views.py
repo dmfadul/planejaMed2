@@ -86,6 +86,15 @@ def _is_admin(user):
     return user.is_authenticated and (user.is_superuser or user.is_staff)
 
 
+def _doctor_choices(current):
+    """Doctors for the control-panel picker (same set as /api/users/), always including `current`."""
+    doctors = list(User.objects.filter(is_active=True, is_invisible=False).order_by("name"))
+    if current not in doctors:
+        doctors.append(current)
+        doctors.sort(key=lambda d: d.name or "")
+    return doctors
+
+
 @user_passes_test(_is_admin)
 def doctortable_base(request, crm):
     doctor = get_object_or_404(User, crm=crm)
@@ -96,7 +105,7 @@ def doctortable_base(request, crm):
         doctor=doctor,
     )
 
-    context = {"table_data": table_data}
+    context = {"table_data": table_data, "doctors": _doctor_choices(doctor)}
     return render(request, "shifts/table.html", context)
 
 
@@ -118,6 +127,7 @@ def doctortable_month(request, crm, month_num, year):
     context = {
         "table_data": table_data,
         "available_months": Month.objects.order_by("-year", "-number"),
+        "doctors": _doctor_choices(doctor),
     }
     return render(request, "shifts/table.html", context)
 

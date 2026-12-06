@@ -33,7 +33,14 @@
                     <span class="tcp-chip">{{ table_data.table_type }}</span>
                 {% endif %}
             {% elif table_data.template == "doctortable_base" or table_data.template == "doctortable_month" %}
-                <span class="tcp-main" title="CRM {{ table_data.doctor_crm }}">{{ table_data.doctor_name }}</span>
+                <label class="tcp-picker tcp-picker-main" title="Trocar médico">
+                    <span class="visually-hidden">Médico</span>
+                    <select id="doctor-picker" class="tcp-select">
+                        {% for d in doctors %}
+                            <option value="{{ d.crm }}" {% if d.crm == table_data.doctor_crm %}selected{% endif %}>{{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
                 {% if table_data.template == "doctortable_month" %}
                     <label class="tcp-picker" title="Trocar mês">
                         <span class="visually-hidden">Mês</span>
