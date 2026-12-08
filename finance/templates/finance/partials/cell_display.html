@@ -1,3 +1,4 @@
+{% load finance_extras %}
 {% if editable %}
 <td
   class="finance-cell editable-cell"
@@ -6,10 +7,10 @@
   hx-target="this"
   hx-swap="outerHTML"
 >
-  {{ value }}
+  {{ value|money }}
 </td>
 {% else %}
 <td class="finance-cell protected-cell"{% if column.key == "user_name" %} title="{{ value }}"{% endif %}>
-  {{ value }}
+  {{ value|money }}
 </td>
 {% endif %}

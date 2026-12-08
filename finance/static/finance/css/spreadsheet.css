@@ -76,13 +76,26 @@
     color: #555;
 }
 
-.finance-sheet-wrapper .editing-cell {
-    padding: 0.1rem;
+.finance-sheet-wrapper .finance-sheet td.editing-cell {
+    padding: 0;
+    background: #fff;
 }
 
-.finance-sheet-wrapper .editing-cell input {
-    min-width: 120px;
+/* the input sits flush in the cell, same font and padding as the display text */
+.finance-sheet-wrapper .editing-cell .cell-input {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0.3rem 0.5rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+    line-height: inherit;
+    color: inherit;
     text-align: right;
+    outline: 2px solid #4a8cf7;
+    outline-offset: -2px;
 }
 
 /* row hover: tint the whole row, including the frozen columns */

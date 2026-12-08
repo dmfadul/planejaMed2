@@ -1,12 +1,17 @@
+{% load finance_extras %}
 {# finance/partials/cell_input.html #}
 
 <td class="finance-cell editing-cell">
   <input
-    class="form-control form-control-sm"
+    class="cell-input"
+    autocomplete="off"
+    inputmode="decimal"
+    size="1"
     name="value"
-    value="{{ value }}"
+    value="{{ value|money_input }}"
     autofocus
     onfocus="this.select()"
+    onkeydown="if (event.key === 'Escape') { this.value = this.defaultValue; this.blur(); }"
     hx-post="{% url 'finance:update_cell' selected_grid_key month.id user.id column.key %}"
     hx-trigger="blur, keyup[key=='Enter']"
     hx-target="closest td"

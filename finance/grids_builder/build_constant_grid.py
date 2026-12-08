@@ -39,7 +39,7 @@ def get_constant_value(row, month):
     if row.get("editable", False):
         # Editable constants should read from FinanceConstant entries
         constant = FinanceConstant.objects.filter(month=month, code=code).first()
-        return f"{constant.value:<,.2f}" if constant else Decimal("0.00")
+        return constant.value if constant else Decimal("0.00")
 
     if code == "period":
         previous_month = month.get_previous()

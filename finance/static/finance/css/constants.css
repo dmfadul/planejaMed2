@@ -53,11 +53,23 @@ table.finance-sheet {
     color: #666;
 }
 
-/* input editing */
-.editing-cell input {
+/* input editing: flush with the cell, same padding as the display text */
+.finance-sheet td.editing-cell {
+    padding: 0;
+    background: #fff;
+}
+
+.editing-cell .cell-input {
+    display: block;
     width: 100%;
-    text-align: right;
-    font-size: 0.85rem;
-    border: none;
-    outline: none;
+    margin: 0;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    text-align: center;
+    outline: 2px solid #4a8cf7;
+    outline-offset: -2px;
 }

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load finance_extras %}
 
 {% block css %}
 <link rel="stylesheet" href="{% static 'finance/css/spreadsheet.css' %}">
@@ -62,7 +63,7 @@
       <tbody>
         <tr class="totals-row">
           {% for total in grid.totals %}
-            <td class="finance-cell">{{ total }}</td>
+            <td class="finance-cell">{{ total|money }}</td>
           {% endfor %}
         </tr>
         {% for row in grid.rows %}

@@ -131,7 +131,7 @@ def update_cell(request, grid_key, month_id, user_id, column_key):
     if not column.get("editable"):
         return HttpResponseForbidden("Protected cell")
 
-    raw_value = request.POST.get("value", "0").replace(",", ".")
+    raw_value = parse_amount_input(request.POST.get("value", ""))
 
     try:
         amount = Decimal(raw_value)
@@ -163,7 +163,7 @@ def update_cell(request, grid_key, month_id, user_id, column_key):
         "month": month,
         "user": user,
         "column": column,
-        "value": f"{amount:<,.2f}",
+        "value": amount,
         "editable": True,
         "selected_grid_key": grid_key,
     })
@@ -219,7 +219,7 @@ def update_constant_cell(request, month_id, row_key):
     if not row.get("editable"):
         return HttpResponseForbidden("Protected cell")
 
-    raw_value = request.POST.get("value", "0").replace(",", ".")
+    raw_value = parse_amount_input(request.POST.get("value", ""))
     try:
         value = Decimal(raw_value)
     except InvalidOperation:
@@ -236,9 +236,17 @@ def update_constant_cell(request, month_id, row_key):
     return render(request, "finance/partials/constant_cell_display.html", {
         "month": month,
         "row": row,
-        "value": f"{value:<,.2f}",
+        "value": value,
         "editable": True,
     })
+
+
+def parse_amount_input(raw):
+    """Accept "1234,56", "1.234,56" or "1234.56"; blank means zero."""
+    raw = raw.strip().replace(" ", "")
+    if "," in raw:
+        raw = raw.replace(".", "").replace(",", ".")
+    return raw or "0"
 
 
 def get_column_or_404(grid_key, column_key):
