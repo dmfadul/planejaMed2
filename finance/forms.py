@@ -1,12 +1,19 @@
 # forms.py
 from django import forms
+from shifts.models import Month
 from .models import UploadedDocument
 
 
 class UploadedDocumentForm(forms.ModelForm):
+    month = forms.ModelChoiceField(
+        queryset=Month.objects.all(),
+        label="Competência",
+        error_messages={"required": "Selecione o mês de competência."},
+    )
+
     class Meta:
         model = UploadedDocument
-        fields = ["file_type", "file"]
+        fields = ["month", "file"]
 
     def clean_file(self):
         f = self.cleaned_data["file"]

@@ -174,3 +174,11 @@
     font-style: normal;
     letter-spacing: 0.05em;
 }
+
+/* ---------- inactive users ---------- */
+
+.finance-sheet-wrapper .finance-sheet tbody tr.inactive-user > td:nth-child(1),
+.finance-sheet-wrapper .finance-sheet tbody tr.inactive-user > td:nth-child(2) {
+    color: #dc3545;
+    font-weight: 600;
+}

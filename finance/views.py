@@ -3,6 +3,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.http import JsonResponse, HttpResponseForbidden, HttpResponseBadRequest, Http404
 from django.shortcuts import get_object_or_404, render, redirect
+from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.contrib import messages
@@ -290,7 +291,8 @@ def upload_document_view(request):
 
     if form.is_valid():
         document = form.save(commit=False)
-        document.month = Month.get_current().get_previous()
+        # The month the document refers to comes from the modal's selector
+        document.file_type = "detailed"
         document.save()
         # try:
         rows = process_uploaded_document(document)
@@ -304,7 +306,14 @@ def upload_document_view(request):
         #     messages.error(request, "The file could not be processed.")
         #     return redirect("finance:spreadsheet")
         
-        messages.success(request, "Document uploaded successfully.")
+        messages.success(
+            request,
+            f"Documento enviado para {document.month.name}/{document.month.year}.",
+        )
+        return redirect(
+            f"{reverse('finance:spreadsheet')}"
+            f"?month_year={document.month.number}-{document.month.year}"
+        )
     else:
         error_text = " | ".join(
             [f"{field}: {', '.join(errors)}" for field, errors in form.errors.items()]

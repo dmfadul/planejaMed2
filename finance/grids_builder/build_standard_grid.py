@@ -38,6 +38,10 @@ def build_income_grid(month, columns):
                 "protected": not column.get("editable", False)
             })
 
+        # Inactive users only show up when they have some value in this grid.
+        if not user.is_active and not row_has_values(row):
+            continue
+
         rows.append(row)
     
     return {
@@ -45,6 +49,16 @@ def build_income_grid(month, columns):
         "rows": rows,
         "totals": build_totals_row(columns, rows),
     }
+
+
+def row_has_values(row):
+    """True if any numeric cell in the row is non-zero."""
+    return any(
+        isinstance(cell["value"], (Decimal, int, float))
+        and not isinstance(cell["value"], bool)
+        and cell["value"] != 0
+        for cell in row["cells"]
+    )
 
 
 def build_totals_row(columns, rows):

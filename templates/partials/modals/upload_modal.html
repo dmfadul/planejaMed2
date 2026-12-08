@@ -16,11 +16,13 @@
           </div>
 
           <div class="mb-3">
-            <label for="id_file_type" class="form-label">Document type</label>
-            <select name="file_type" id="id_file_type" class="form-select" required>
-              <option value="">Select...</option>
-              <option value="synthetic">Sintético</option>
-              <option value="detailed">Detalhado</option>
+            <label for="id_month" class="form-label">Competência</label>
+            <select name="month" id="id_month" class="form-select" required>
+              {% for m in upload_months %}
+                <option value="{{ m.id }}" {% if m.id == upload_default_month_id %}selected{% endif %}>
+                  {{ m.name }}/{{ m.year }}
+                </option>
+              {% endfor %}
             </select>
           </div>
 
