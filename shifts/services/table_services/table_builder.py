@@ -157,10 +157,9 @@ def build_balance_table(table_data, curr_month, filter_type=None):
 
     table_data = build_balance_table_month(table_data, curr_month, filter_type=filter_type)
 
-    next_month = Month.objects.next()
-    if next_month:
+    for locked_month in Month.objects.locked():
         table_data = build_balance_table_month(table_data,
-                                               next_month,
+                                               locked_month,
                                                filter_type=filter_type,
                                                remove_past=False)
     return table_data

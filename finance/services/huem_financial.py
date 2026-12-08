@@ -11,7 +11,7 @@ TRANSFER_CATEGORIES = {
         "key_neg": "rp_huem_particular_proc"
     },
     "REPASSE CONVENIOS": {
-        "dp": ["EM CONSULTÓRIO"],
+        "dp": ["CONSULTA COM ANESTESIOLOGISTA", "EM CONSULTÓRIO"],
         "key": "individual_convenios_consult",
         "key_neg": "rp_huem_convenios_proc"
     },

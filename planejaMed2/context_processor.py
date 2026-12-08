@@ -7,14 +7,16 @@ def global_context(request):
     """
     # Get all centers from the database
     centers = Center.objects.all()
-    lck_month_exists = Month.objects.filter(is_locked=True).exists()
+    next_locked_month = Month.objects.next()
+    can_create_month = Month.objects.can_create()
     
     # Return the context dictionary
     return {
         'nav_section': _nav_section(request),
         'centers': centers,
         'current_month_name': Month.get_current().name,
-        'lck_month_exists': lck_month_exists,
+        'next_locked_month': next_locked_month,
+        'can_create_month': can_create_month,
     }
 
 

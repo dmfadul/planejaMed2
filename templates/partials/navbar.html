@@ -135,7 +135,7 @@
           </a>
           <ul class="dropdown-menu">
             <li class="dropdown-header">Mês</li>
-            {% if not lck_month_exists %}
+            {% if can_create_month %}
             <li>
               <a class="dropdown-item"
                  href="#"
@@ -151,7 +151,8 @@
                 Criar Mês
               </a>
             </li>
-            {% else %}
+            {% endif %}
+            {% if next_locked_month %}
             <li>
               <a class="dropdown-item"
                  href="#"
@@ -162,9 +163,9 @@
                  data-submit-label="Destrancar Mês"
                  data-action-url="{% url 'shifts:unlock_month' %}"
                  data-impact-url="/api/months/impact"
-                 data-year="{{ month.year }}"
-                 data-month="{{ month.number }}">
-                Destrancar Mês
+                 data-year="{{ next_locked_month.year }}"
+                 data-month="{{ next_locked_month.number }}">
+                Destrancar {{ next_locked_month.name }}
               </a>
             </li>
             {% endif %}

@@ -15,7 +15,7 @@ from finance.models import (
 
 
 def build_income_grid(month, columns):    
-    users = User.objects.filter(is_active=True, is_invisible=False).order_by(Collate("name", COLLATION_NAME), "id")
+    users = User.objects.filter(is_invisible=False).order_by(Collate("name", COLLATION_NAME), "id")
 
     rows = []
     for user in users:

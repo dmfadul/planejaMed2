@@ -60,6 +60,9 @@ BONUS_RULES = {
 
 MINIMUM_HOURS_TO_SHOW_BALANCE = -6
 
+# How many months ahead of the current one can be created (locked). None = no limit.
+MAX_MONTHS_AHEAD = 3
+
 
 NUMBER_OF_ROWS_PER_CENTER = {
     "m": {

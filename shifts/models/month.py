@@ -13,7 +13,35 @@ class MonthManager(models.Manager):
         return self.filter(is_current=True).first()
     
     def next(self):
-        return self.filter(is_locked=True).first()
+        """Nearest locked (future) month, i.e. the next one to be unlocked."""
+        return self.filter(is_locked=True).order_by("year", "number").first()
+
+    def locked(self):
+        return self.filter(is_locked=True).order_by("year", "number")
+
+    def furthest(self):
+        """Last month that exists (current or locked), by calendar order."""
+        return self.order_by("-year", "-number").first()
+
+    def can_create(self):
+        from core.constants import MAX_MONTHS_AHEAD
+        if MAX_MONTHS_AHEAD is None:
+            return True
+        return self.filter(is_locked=True).count() < MAX_MONTHS_AHEAD
+
+    def from_number(self, number):
+        """
+        Resolve a month number (1-12) to the current or a future month.
+        Months span at most MAX_MONTHS_AHEAD + 1 consecutive months, so the
+        number is unambiguous among them.
+        """
+        current = self.current()
+        if current is None:
+            return None
+        candidates = self.filter(number=number).filter(
+            Q(year__gt=current.year) | Q(year=current.year, number__gte=current.number)
+        )
+        return candidates.order_by("year", "number").first()
 
 
 class Month(models.Model):

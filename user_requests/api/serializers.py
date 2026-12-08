@@ -261,7 +261,11 @@ class IncomingUserRequestSerializer(serializers.Serializer):
             if month is None:
                 month_obj = current_month
             else:
-                month_obj = get_object_or_404(Month, number=month, year=current_month.year)
+                # resolve the number against the current/future months, so a
+                # request for January made in December finds next year's month
+                month_obj = Month.objects.from_number(int(month))
+                if month_obj is None:
+                    raise serializers.ValidationError({"month": _("Mês não encontrado.")})
 
             conflict = Shift.check_conflict(
                 doctor=donee,

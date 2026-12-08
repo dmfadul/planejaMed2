@@ -34,17 +34,19 @@ class ComplianceHistory(models.Model):
         return "old_policy" if user.date_joined <= VACATION_RULES.get("new_policy_start_date") else "new_policy"
 
     @classmethod
-    def populate_compliance_history(cls, check_type, keeper_ids=None):
+    def populate_compliance_history(cls, check_type, keeper_ids=None, month=None):
         """
         Populate ComplianceHistory for a given month from the compliance reports.
         check_type: "BASE" or "MONTH"
         keeper_ids: list of user IDs to be marked as compliant regardless of report
+        month: for "BASE", the month the record belongs to (the predecessor of
+               the month being created). Defaults to the current month.
         """
         
         keeper_ids = set(keeper_ids or [])
         
         if check_type == "BASE":
-            month = Month.objects.current()
+            month = month or Month.objects.current()
             compliance_report = gen_compliance_report(month=month, report_type="BASE")
         elif check_type == "MONTH":
             month = Month.objects.current().get_previous()

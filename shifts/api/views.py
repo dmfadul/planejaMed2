@@ -48,7 +48,13 @@ class MonthAPIview(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )        
             
-            month = get_object_or_404(Month, number=month_id)
+            month = Month.objects.filter(number=month_id)
+            year = request.query_params.get("year")
+            if year:
+                month = month.filter(year=year)
+            month = month.order_by("-year").first()
+            if month is None:
+                return Response({"detail": "Month not found."}, status=status.HTTP_404_NOT_FOUND)
             serializer = MonthSerializer(month)
 
         return Response(serializer.data, status=status.HTTP_200_OK)
@@ -58,17 +64,17 @@ class MonthAPIview(APIView):
         if not request.user.is_superuser and not request.user.is_admin:
             return Response({"detail": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
         
-        next_month = Month.objects.next()
-        if next_month:
-            return Response(
-                {"detail": f"Month {next_month.number}/{next_month.year} already exists."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        if not Month.objects.can_create():
+            from core.constants import MAX_MONTHS_AHEAD
+            messages.error(request, f"Limite de {MAX_MONTHS_AHEAD} meses à frente atingido.")
+            return redirect(request.META.get("HTTP_REFERER") or "/")
 
         keepers_id = request.POST.getlist("keep_entitlements[]", [])
         
-        curr_month = Month.objects.current()
-        next_number, next_year = curr_month.next_number_year()
+        # The new month follows the last existing one (current or locked).
+        # Base snapshot and compliance are recorded on that predecessor.
+        predecessor = Month.objects.furthest()
+        next_number, next_year = predecessor.next_number_year()
 
         with transaction.atomic():
             new_month = Month.new_month(next_number, next_year)
@@ -77,10 +83,11 @@ class MonthAPIview(APIView):
 
             ComplianceHistory.populate_compliance_history(
                 check_type="BASE",
-                keeper_ids=keepers_id
+                keeper_ids=keepers_id,
+                month=predecessor,
             )
 
-            ShiftSnapshot.take_snapshot(curr_month, ShiftType.BASE)  
+            ShiftSnapshot.take_snapshot(predecessor, ShiftType.BASE)  
 
         logger.info(f'{request.user.crm} created a new month')
         messages.success(request, "Mês criado com sucesso.")
@@ -99,7 +106,7 @@ class MonthImpactView(APIView):
         mode = request.query_params.get('mode', 'create').lower()
 
         if mode == 'create':
-            month = Month.objects.current()
+            month = Month.objects.furthest()
             data = gen_compliance_report(month=month, report_type="BASE", exclude_noncompliant=True)
         elif mode == 'unlock':
             month = Month.objects.next()
