@@ -21,7 +21,11 @@ TRANSFER_CATEGORIES = {
         "key_neg": "rp_huem_ambulatory_proc"
     },
     "REPASSE AIH": {
-        "dp": ["AVALIACAO PRE-ANESTESICA", "CONSULTA/AVALIAÇÃO EM PACIENTE INTERNADO"],
+        "dp": ["AVALIACAO PRE-ANESTESICA",
+               "CONSULTA/AVALIAÇÃO EM PACIENTE INTERNADO",
+               "CONSULTA",
+               "EM CONSULTÓRIO",
+               "CONSULTA MEDICA EM ATENÇÃO ESPECIALIZADA"],
         "key": "individual_sus_aihconsult",
         "key_neg": "rp_huem_aih_proc"
     }
