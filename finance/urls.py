@@ -10,6 +10,8 @@ from .views import (
     update_constant_cell,
 )
 
+from .temp_entradas_export import export_entradas_view  # TEMP-ENTRADAS-EXPORT
+
 app_name = "finance"
 
 urlpatterns = [
@@ -17,6 +19,7 @@ urlpatterns = [
     path("spreadsheet/", finance_spreadsheet, name="spreadsheet"),
     path("monthly/data/", user_finance_monthly_data, name="monthly_finance_data"),
     path("constants/", finance_constants, name="constants"),
+    path("spreadsheet/export-entradas/<int:month_id>/", export_entradas_view, name="export_entradas"),  # TEMP-ENTRADAS-EXPORT
     path(
         "spreadsheet/constants/<int:month_id>/<str:row_key>/edit/",
         edit_constant_cell,

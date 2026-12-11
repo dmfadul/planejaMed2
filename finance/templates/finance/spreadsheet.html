@@ -42,6 +42,16 @@
 
   </form>
 
+  {# TEMP-ENTRADAS-EXPORT: start #}
+  {% if selected_grid_key == "input" %}
+  {% if request.user.is_staff or request.user.is_superuser %}
+  <a href="{% url 'finance:export_entradas' month.id %}" class="btn btn-sm btn-outline-primary mb-3">
+    Baixar aba ENTRADAS ({{ month.number }}/{{ month.year }})
+  </a>
+  {% endif %}
+  {% endif %}
+  {# TEMP-ENTRADAS-EXPORT: end #}
+
   <div class="finance-sheet-wrapper" id="finance-sheet-wrapper">
     <table class="table table-sm table-bordered finance-sheet">
       <thead>
